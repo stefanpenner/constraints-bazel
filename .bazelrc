@@ -1,14 +1,17 @@
-# Set default host and target platforms from the local OS.
-common --enable_platform_specific_config
+# Hermetic action environment: stop host PATH/HOME/shell vars from leaking into
+# action digests and busting remote caches.
+common --incompatible_strict_action_env
 
-build:macos --host_platform=//platforms:macos_arm64
-build:macos --platforms=//platforms:macos_arm64
+# Name output directories after the target platform (e.g. linux_arm64_musl-fastbuild)
+# instead of the legacy --cpu flag (darwin_arm64-fastbuild-ST-<hash>).
+common --experimental_platform_in_output_dir
 
-build:linux --host_platform=//platforms:linux_x86_64
-build:linux --platforms=//platforms:linux_x86_64
-
-# Simulate a Linux x86_64 execution worker from any host.
+# Simulate a uniform Linux x86_64 RBE pool ahead of the auto-detected @platforms//host.
+# Specialty actions (exec_groups / exec_compatible_with) still fall back to @platforms//host.
 build:rbe_sim --extra_execution_platforms=//platforms:linux_x86_64
+
+# Uniform Linux x86_64 compile pool + secondary Linux ARM64 pool for native ARM64 tests.
+build:rbe_with_arm64 --extra_execution_platforms=//platforms:linux_x86_64,//platforms:linux_arm64_musl
 
 # Print toolchain resolution decisions for //toolchains:compiler_type.
 build:debug_tc --toolchain_resolution_debug=//toolchains:compiler_type

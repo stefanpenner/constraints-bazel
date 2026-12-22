@@ -1,9 +1,16 @@
 module(
     name = "bazel_constraints_playground",
-    version = "0.1.0",
+    version = "0.2.0",
 )
 
-# Register all toolchains in //toolchains.
-# Bazel checks registered toolchains in order and selects the first match
-# for both exec_compatible_with and target_compatible_with.
-register_toolchains("//toolchains:all")
+bazel_dep(name = "platforms", version = "1.0.0")
+bazel_dep(name = "bazel_skylib", version = "1.8.2")
+
+# Register toolchains explicitly in priority order (first match wins).
+# Avoid register_toolchains("//toolchains:all"), which expands alphabetically.
+register_toolchains(
+    "//toolchains:mac_arm64_to_mac_arm64_tc",
+    "//toolchains:mac_arm64_to_linux_arm64_tc",
+    "//toolchains:linux_x86_to_linux_x86_tc",
+    "//toolchains:linux_x86_to_linux_arm64_tc",
+)

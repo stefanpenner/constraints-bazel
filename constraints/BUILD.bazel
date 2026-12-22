@@ -1,40 +1,15 @@
-# Constraints define typed labels for machine properties.
-#   constraint_setting: property axis (os, cpu, libc)
-#   constraint_value:   single value on an axis
-#
-# Production repositories typically import os and cpu from @platforms//os
-# and @platforms//cpu. This file defines them locally for clarity.
+# Custom constraints only for axes @platforms does not define.
+# OS and CPU come from @platforms//os:* and @platforms//cpu:*.
 
 package(default_visibility = ["//visibility:public"])
 
-constraint_setting(name = "os")
-
-constraint_value(
-    name = "macos",
-    constraint_setting = ":os",
+constraint_setting(
+    name = "libc",
+    default_constraint_value = ":os_default",
 )
 
 constraint_value(
-    name = "linux",
-    constraint_setting = ":os",
-)
-
-constraint_setting(name = "cpu")
-
-constraint_value(
-    name = "arm64",
-    constraint_setting = ":cpu",
-)
-
-constraint_value(
-    name = "x86_64",
-    constraint_setting = ":cpu",
-)
-
-constraint_setting(name = "libc")
-
-constraint_value(
-    name = "darwin_sdk",
+    name = "os_default",
     constraint_setting = ":libc",
 )
 

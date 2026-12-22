@@ -1,14 +1,38 @@
-load("//rules:defs.bzl", "toy_app")
+load("//rules:defs.bzl", "toy_app", "toy_signed_app", "toy_test")
 
 package(default_visibility = ["//visibility:public"])
 
-# Portable target using select() against constraint_values.
+# Compound config_setting: matches OS + CPU constraints AND compilation_mode (-c opt).
+# Strictly more specific than @platforms//os:linux, so select() has no ambiguity.
+config_setting(
+    name = "linux_arm64_opt",
+    constraint_values = [
+        "@platforms//os:linux",
+        "@platforms//cpu:arm64",
+    ],
+    values = {"compilation_mode": "opt"},
+)
+
+# Portable target with compound select().
 toy_app(
     name = "hello",
     codegen = "//tools:codegen",
     platform_define = select({
-        "//constraints:macos": "USE_KQUEUE_DARWIN=1",
-        "//constraints:linux": "USE_EPOLL_LINUX=1",
+        ":linux_arm64_opt": "USE_EPOLL_LINUX=1 -O3 -mcpu=neoverse-n1",
+        "@platforms//os:macos": "USE_KQUEUE_DARWIN=1",
+        "@platforms//os:linux": "USE_EPOLL_LINUX=1",
+    }),
+    src = "main.src",
+)
+
+# Multi-exec-group target: compiles on default exec (e.g. uniform Linux x86_64 RBE),
+# then runs the signing action in the macOS "signer" exec_group.
+toy_signed_app(
+    name = "signed_hello",
+    codegen = "//tools:codegen",
+    platform_define = select({
+        "@platforms//os:macos": "USE_KQUEUE_DARWIN=1",
+        "@platforms//os:linux": "USE_EPOLL_LINUX=1",
     }),
     src = "main.src",
 )
@@ -20,6 +44,26 @@ toy_app(
     platform_define = "USE_IO_URING_LINUX=1",
     src = "daemon.src",
     target_compatible_with = [
-        "//constraints:linux",
+        "@platforms//os:linux",
     ],
+)
+
+# Transitive incompatibility: declares NO target_compatible_with itself,
+# yet skips automatically on macOS because it depends on :linux_only_daemon.
+toy_app(
+    name = "daemon_supervisor",
+    codegen = "//tools:codegen",
+    deps = [":linux_only_daemon"],
+    platform_define = "SUPERVISOR_MODE=1",
+    src = "main.src",
+)
+
+# Bazel 9 runs tests on an execution platform matching the target platform
+# (@bazel_tools//tools/test:default_test_toolchain_type).
+# On a uniform x86_64 RBE farm, compiling linux_arm64 succeeds, while testing
+# linux_arm64 requires a matching linux_arm64 execution platform.
+toy_test(
+    name = "hello_test",
+    artifact = ":hello",
+    expect = "PINNED",
 )

@@ -1,23 +1,20 @@
-"""Concrete toolchain implementation rule.
+"""Concrete toolchain rule using bazel_skylib BuildSettingInfo, depset, and File.dirname."""
 
-Remember Bazel's 3-part toolchain split:
-  1. toolchain_type()        -> the abstract contract ("I need a compiler")
-  2. toy_compiler_toolchain  -> THIS rule: actual binary + pinned sysroot files
-  3. toolchain()             -> registration binding #2 to #1 + exec/target constraints
-"""
-
-load("//sysroots:flag.bzl", "HermeticSysrootInfo")
+load("@bazel_skylib//rules:common_settings.bzl", "BuildSettingInfo")
 
 def _toy_compiler_toolchain_impl(ctx):
-    hermetic = ctx.attr._hermetic[HermeticSysrootInfo].enabled
+    hermetic = ctx.attr._hermetic[BuildSettingInfo].value
     return [
         platform_common.ToolchainInfo(
             toolchain_name = ctx.attr.toolchain_name,
             exec_desc = ctx.attr.exec_desc,
             target_desc = ctx.attr.target_desc,
             compiler = ctx.executable.compiler,
-            sysroot_dir = ctx.attr.sysroot_dir,
-            sysroot_files = ctx.files.sysroot,
+            # Derive the sysroot directory from a File object so the path works
+            # identically for local packages and external Bzlmod http_archive repos.
+            sysroot_dir = ctx.file.sysroot_anchor.dirname,
+            # Pass sysroot files as a depset (never a flattened list) across providers.
+            sysroot_files = ctx.attr.sysroot[DefaultInfo].files,
             hermetic_sysroot = hermetic,
         ),
     ]
@@ -34,7 +31,10 @@ toy_compiler_toolchain = rule(
             mandatory = True,
             allow_single_file = True,
         ),
-        "sysroot_dir": attr.string(mandatory = True),
+        "sysroot_anchor": attr.label(
+            mandatory = True,
+            allow_single_file = True,
+        ),
         "sysroot": attr.label(
             mandatory = True,
             allow_files = True,

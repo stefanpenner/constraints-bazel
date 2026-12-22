@@ -24,7 +24,12 @@ def _platform_pinned_impl(ctx):
         target_file = src,
         progress_message = "Linking pinned output %s -> %s" % (ctx.label, src.short_path),
     )
-    return [DefaultInfo(files = depset([out]))]
+    return [
+        DefaultInfo(
+            files = depset([out]),
+            runfiles = dep[DefaultInfo].default_runfiles,
+        ),
+    ]
 
 platform_pinned = rule(
     implementation = _platform_pinned_impl,
@@ -67,8 +72,8 @@ def _multi_platform_bundle_impl(ctx):
         out_files.append(linked)
 
         lines.append("  [%s]" % plat_name)
-        lines.append("    bundled_path     : %s" % linked.path)
-        lines.append("    st_config_output : %s" % src.path)
+        lines.append("    bundled_path    : %s" % linked.path)
+        lines.append("    platform_output : %s" % src.path)
         lines.append("")
 
     manifest = ctx.actions.declare_file(ctx.label.name + "_manifest.txt")

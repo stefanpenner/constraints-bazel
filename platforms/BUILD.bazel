@@ -1,28 +1,24 @@
-# A platform is a named set of constraint values (at most one per setting).
-# CLI flags assign roles:
-#   --host_platform             -> runs Bazel CLI and server
-#   --extra_execution_platforms -> runs build actions
-#   --platforms                 -> runs the built output
+# Named target and execution platforms built from canonical @platforms constraints
+# plus custom //constraints:libc values.
+# The local host platform is auto-detected by @platforms//host (no .bazelrc override).
 
 package(default_visibility = ["//visibility:public"])
 
 platform(
     name = "macos_arm64",
     constraint_values = [
-        "//constraints:macos",
-        "//constraints:arm64",
-        "//constraints:darwin_sdk",
+        "@platforms//os:macos",
+        "@platforms//cpu:arm64",
     ],
 )
 
 platform(
     name = "linux_x86_64",
     constraint_values = [
-        "//constraints:linux",
-        "//constraints:x86_64",
+        "@platforms//os:linux",
+        "@platforms//cpu:x86_64",
         "//constraints:glibc_2_35",
     ],
-    # RBE schedulers use exec_properties to select a worker pool or container.
     exec_properties = {
         "OSFamily": "Linux",
         "container-image": "docker://gcr.io/example/rbe-ubuntu22-x86_64@sha256:pinned",
@@ -32,8 +28,8 @@ platform(
 platform(
     name = "linux_arm64_musl",
     constraint_values = [
-        "//constraints:linux",
-        "//constraints:arm64",
+        "@platforms//os:linux",
+        "@platforms//cpu:arm64",
         "//constraints:musl_1_2",
     ],
 )

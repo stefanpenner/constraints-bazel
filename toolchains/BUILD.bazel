@@ -1,13 +1,8 @@
-# Toolchain matrix:
-#   1. toolchain_type(":compiler_type")  -> abstract interface for rules
-#   2. toy_compiler_toolchain(...)       -> concrete binary and pinned sysroot
-#   3. toolchain(...)                    -> registration with exec and target constraints
+# Toolchain matrix using canonical @platforms//os:* and @platforms//cpu:* plus
+# custom //constraints:libc.
 #
-# Registered pairs (macos_arm64 -> linux_x86_64 is intentionally omitted):
-#   mac_to_mac_tc              : macos_arm64  -> macos_arm64
-#   mac_to_linux_arm64_tc      : macos_arm64  -> linux_arm64_musl
-#   linux_x86_to_linux_x86_tc  : linux_x86_64 -> linux_x86_64
-#   linux_x86_to_linux_arm64_tc: linux_x86_64 -> linux_arm64_musl
+# Registered explicitly in priority order in MODULE.bazel.
+# macos_arm64 -> linux_x86_64 is intentionally omitted to demonstrate resolution errors.
 
 load(":defs.bzl", "toy_compiler_toolchain")
 
@@ -15,64 +10,69 @@ package(default_visibility = ["//visibility:public"])
 
 toolchain_type(name = "compiler_type")
 
-exports_files(["toy_cc.sh"])
+exports_files([
+    "signer.sh",
+    "toy_cc.sh",
+])
 
+# 1. macOS ARM64 -> macOS ARM64 (matches auto-detected @platforms//host on Apple Silicon)
 toy_compiler_toolchain(
-    name = "mac_to_mac_impl",
+    name = "mac_arm64_to_mac_arm64_impl",
     compiler = ":toy_cc.sh",
     exec_desc = "macos / arm64 (local)",
     sysroot = "//sysroots:darwin_sdk_15",
-    sysroot_dir = "sysroots/darwin_sdk_15",
+    sysroot_anchor = "//sysroots:darwin_sdk_15/SYSROOT_ROOT",
     target_desc = "macos / arm64 / darwin-sdk-15",
     toolchain_name = "mac_arm64_to_mac_arm64",
 )
 
 toolchain(
-    name = "mac_to_mac_tc",
+    name = "mac_arm64_to_mac_arm64_tc",
     exec_compatible_with = [
-        "//constraints:macos",
-        "//constraints:arm64",
+        "@platforms//os:macos",
+        "@platforms//cpu:arm64",
     ],
     target_compatible_with = [
-        "//constraints:macos",
-        "//constraints:arm64",
-        "//constraints:darwin_sdk",
+        "@platforms//os:macos",
+        "@platforms//cpu:arm64",
     ],
-    toolchain = ":mac_to_mac_impl",
+    toolchain = ":mac_arm64_to_mac_arm64_impl",
     toolchain_type = ":compiler_type",
 )
 
+# 2. macOS ARM64 -> Linux ARM64 musl (local cross-compilation)
 toy_compiler_toolchain(
-    name = "mac_to_linux_arm64_impl",
+    name = "mac_arm64_to_linux_arm64_impl",
     compiler = ":toy_cc.sh",
     exec_desc = "macos / arm64 (local)",
     sysroot = "//sysroots:musl_1_2",
-    sysroot_dir = "sysroots/musl_1_2",
+    sysroot_anchor = "//sysroots:musl_1_2/SYSROOT_ROOT",
     target_desc = "linux / arm64 / musl-1.2.5",
     toolchain_name = "mac_arm64_to_linux_arm64_musl",
 )
 
 toolchain(
-    name = "mac_to_linux_arm64_tc",
+    name = "mac_arm64_to_linux_arm64_tc",
     exec_compatible_with = [
-        "//constraints:macos",
-        "//constraints:arm64",
+        "@platforms//os:macos",
+        "@platforms//cpu:arm64",
     ],
     target_compatible_with = [
-        "//constraints:linux",
-        "//constraints:arm64",
+        "@platforms//os:linux",
+        "@platforms//cpu:arm64",
         "//constraints:musl_1_2",
     ],
-    toolchain = ":mac_to_linux_arm64_impl",
+    toolchain = ":mac_arm64_to_linux_arm64_impl",
     toolchain_type = ":compiler_type",
 )
 
+# 3. Linux x86_64 -> Linux x86_64 (native Linux / RBE exec-tool builds)
 toy_compiler_toolchain(
     name = "linux_x86_to_linux_x86_impl",
     compiler = ":toy_cc.sh",
     exec_desc = "linux / x86_64 (worker)",
     sysroot = "//sysroots:glibc_2_35",
-    sysroot_dir = "sysroots/glibc_2_35",
+    sysroot_anchor = "//sysroots:glibc_2_35/SYSROOT_ROOT",
     target_desc = "linux / x86_64 / glibc-2.35",
     toolchain_name = "linux_x86_64_to_linux_x86_64",
 )
@@ -80,24 +80,24 @@ toy_compiler_toolchain(
 toolchain(
     name = "linux_x86_to_linux_x86_tc",
     exec_compatible_with = [
-        "//constraints:linux",
-        "//constraints:x86_64",
+        "@platforms//os:linux",
+        "@platforms//cpu:x86_64",
     ],
     target_compatible_with = [
-        "//constraints:linux",
-        "//constraints:x86_64",
-        "//constraints:glibc_2_35",
+        "@platforms//os:linux",
+        "@platforms//cpu:x86_64",
     ],
     toolchain = ":linux_x86_to_linux_x86_impl",
     toolchain_type = ":compiler_type",
 )
 
+# 4. Linux x86_64 -> Linux ARM64 musl (RBE cross-compilation)
 toy_compiler_toolchain(
     name = "linux_x86_to_linux_arm64_impl",
     compiler = ":toy_cc.sh",
     exec_desc = "linux / x86_64 (worker)",
     sysroot = "//sysroots:musl_1_2",
-    sysroot_dir = "sysroots/musl_1_2",
+    sysroot_anchor = "//sysroots:musl_1_2/SYSROOT_ROOT",
     target_desc = "linux / arm64 / musl-1.2.5",
     toolchain_name = "linux_x86_64_to_linux_arm64_musl",
 )
@@ -105,12 +105,12 @@ toy_compiler_toolchain(
 toolchain(
     name = "linux_x86_to_linux_arm64_tc",
     exec_compatible_with = [
-        "//constraints:linux",
-        "//constraints:x86_64",
+        "@platforms//os:linux",
+        "@platforms//cpu:x86_64",
     ],
     target_compatible_with = [
-        "//constraints:linux",
-        "//constraints:arm64",
+        "@platforms//os:linux",
+        "@platforms//cpu:arm64",
         "//constraints:musl_1_2",
     ],
     toolchain = ":linux_x86_to_linux_arm64_impl",

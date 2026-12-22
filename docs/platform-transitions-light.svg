@@ -64,12 +64,12 @@
 
   <!-- Transitioned Target -->
   <rect x="36" y="284" width="450" height="106" rx="10" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
-  <rect x="48" y="296" width="120" height="20" rx="6" fill="#1a7f37"/>
-  <text x="108" y="310" text-anchor="middle" class="mono pill" style="fill:#ffffff;">ST-bce3e8bdda02</text>
-  <text x="178" y="311" class="mono code" style="fill:#1a7f37;">//app:linux_only_daemon</text>
+  <rect x="48" y="296" width="174" height="20" rx="6" fill="#1a7f37"/>
+  <text x="135" y="310" text-anchor="middle" class="mono pill" style="fill:#ffffff;">linux_arm64_musl-fastbuild</text>
+  <text x="232" y="311" class="mono code" style="fill:#1a7f37;">//app:linux_only_daemon</text>
 
   <rect x="48" y="326" width="426" height="52" rx="7" fill="#ffffff" stroke="#1a7f37" stroke-width="0.9"/>
-  <text x="60" y="347" class="mono code" style="fill:#1a7f37;">✓ target_compatible_with :linux</text>
+  <text x="60" y="347" class="mono code" style="fill:#1a7f37;">✓ target_compatible_with @platforms//os:linux</text>
   <text x="60" y="366" class="mono small">bazel-bin/release/linux_only_daemon_arm64.out</text>
 
   <!-- Bottom pills -->
@@ -101,14 +101,14 @@
   <rect x="586" y="296" width="98" height="20" rx="6" fill="#0969da"/>
   <text x="635" y="310" text-anchor="middle" class="mono pill" style="fill:#ffffff;">linux_x86_64</text>
   <text x="586" y="336" class="mono code" style="fill:#0969da;">//app:hello · glibc</text>
-  <text x="586" y="362" class="mono small" style="fill:#0969da;font-weight:700;">ST-5be17bb44133</text>
+  <text x="586" y="362" class="mono small" style="fill:#0969da;font-weight:700;">linux_x86_64-fastbuild/</text>
 
   <!-- Branch 2: linux_arm64_musl -->
   <rect x="806" y="286" width="218" height="92" rx="9" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.4"/>
   <rect x="818" y="296" width="120" height="20" rx="6" fill="#1a7f37"/>
   <text x="878" y="310" text-anchor="middle" class="mono pill" style="fill:#ffffff;">linux_arm64_musl</text>
   <text x="818" y="336" class="mono code" style="fill:#1a7f37;">//app:hello · musl</text>
-  <text x="818" y="362" class="mono small" style="fill:#1a7f37;font-weight:700;">ST-bce3e8bdda02</text>
+  <text x="818" y="362" class="mono small" style="fill:#1a7f37;font-weight:700;">linux_arm64_musl-fastbuild/</text>
 
   <!-- Merge arrows -->
   <path d="M 684 378 L 684 388 Q 684 394 694 394 L 789 394 Q 799 394 799 400 L 799 406" fill="none" stroke="#57606a" stroke-width="1.6"/>

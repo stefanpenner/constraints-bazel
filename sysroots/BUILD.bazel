@@ -1,20 +1,27 @@
 # Pinned sysroots: versioned target headers and libraries passed as explicit
-# Bazel action inputs. In production, each sysroot is an http_archive pinned
-# by sha256.
+# depset action inputs. Each sysroot includes a SYSROOT_ROOT anchor file so
+# rules derive the directory path from File.dirname (works across external repos).
 
-load(":flag.bzl", "hermetic_flag")
+load("@bazel_skylib//rules:common_settings.bzl", "bool_flag")
 
 package(default_visibility = ["//visibility:public"])
 
-# Set --//sysroots:hermetic=false to simulate an unpinned host build.
-hermetic_flag(
+# Toggle with --//sysroots:hermetic=false to simulate an unpinned host build.
+bool_flag(
     name = "hermetic",
     build_setting_default = True,
 )
 
+exports_files([
+    "darwin_sdk_15/SYSROOT_ROOT",
+    "glibc_2_35/SYSROOT_ROOT",
+    "musl_1_2/SYSROOT_ROOT",
+])
+
 filegroup(
     name = "darwin_sdk_15",
     srcs = [
+        "darwin_sdk_15/SYSROOT_ROOT",
         "darwin_sdk_15/include/sys_abi.h",
         "darwin_sdk_15/lib/libc.manifest",
     ],
@@ -23,6 +30,7 @@ filegroup(
 filegroup(
     name = "glibc_2_35",
     srcs = [
+        "glibc_2_35/SYSROOT_ROOT",
         "glibc_2_35/include/sys_abi.h",
         "glibc_2_35/lib/libc.manifest",
     ],
@@ -31,6 +39,7 @@ filegroup(
 filegroup(
     name = "musl_1_2",
     srcs = [
+        "musl_1_2/SYSROOT_ROOT",
         "musl_1_2/include/sys_abi.h",
         "musl_1_2/lib/libc.manifest",
     ],

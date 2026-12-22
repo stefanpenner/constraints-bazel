@@ -93,8 +93,8 @@
   <!-- Action Inputs Box -->
   <rect x="586" y="190" width="194" height="76" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="1.1"/>
   <text x="598" y="210" class="sans eyebrow-sm" style="fill:#0969da;">Action Inputs</text>
-  <text x="598" y="232" class="mono small" style="fill:#0969da;">main.src · banner.h</text>
-  <text x="598" y="252" class="mono small" style="font-weight:700;fill:#0969da;">+ tc.sysroot_files</text>
+  <text x="598" y="232" class="mono small" style="fill:#0969da;">depset(sysroot_files)</text>
+  <text x="598" y="252" class="mono small" style="font-weight:700;fill:#0969da;">strict_action_env</text>
 
   <!-- Green Arrow -->
   <line x1="820" y1="228" x2="786" y2="228" stroke="#1a7f37" stroke-width="2" marker-end="url(#arr-green-l)"/>
@@ -103,7 +103,7 @@
   <rect x="824" y="190" width="186" height="76" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.1"/>
   <text x="836" y="210" class="sans eyebrow-sm" style="fill:#1a7f37;">ToolchainInfo</text>
   <text x="836" y="232" class="mono code" style="fill:#1a7f37;">//sysroots:musl_1_2</text>
-  <text x="836" y="252" class="mono small" style="fill:#1a7f37;">sha256:7e1c3b55</text>
+  <text x="836" y="252" class="mono small" style="fill:#1a7f37;">File.dirname · sha256</text>
 
   <!-- 3 Compact Status Rows (y=294..410) -->
   <rect x="572" y="294" width="452" height="32" rx="7" fill="#ffffff" stroke="#d8dee4"/>
