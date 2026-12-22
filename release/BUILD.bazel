@@ -1,31 +1,24 @@
-# Platform-pinned targets and multi-platform bundles.
+# Cross-platform packaging targets that own an independent platform requirement.
+# Ordinary portable apps (//app:hello) should be built with `--platforms=...`,
+# not wrapped in per-platform pinned targets.
 
 load("//rules:transitions.bzl", "multi_platform_bundle", "platform_pinned")
 
 package(default_visibility = ["//visibility:public"])
 
+# 1:1 transition: this appliance payload always targets Linux ARM64 musl,
+# regardless of the caller's platform. Because the dependency is analyzed in
+# the Linux ARM64 configuration, its @platforms//os:linux requirement is
+# satisfied even when requested from macOS.
 platform_pinned(
-    name = "hello_macos_arm64",
-    dep = "//app:hello",
-    target_platform = "//platforms:macos_arm64",
-)
-
-platform_pinned(
-    name = "hello_linux_arm64",
-    dep = "//app:hello",
-    target_platform = "//platforms:linux_arm64_musl",
-)
-
-# Transition sets --platforms before target_compatible_with is checked.
-platform_pinned(
-    name = "linux_only_daemon_arm64",
+    name = "linux_arm64_appliance_payload",
     dep = "//app:linux_only_daemon",
     target_platform = "//platforms:linux_arm64_musl",
 )
 
-# 1:N split transition: builds macos_arm64 and linux_arm64_musl in one graph.
+# 1:N split transition: stages macOS ARM64 and Linux ARM64 musl artifacts together.
 multi_platform_bundle(
-    name = "local_multi_platform",
+    name = "desktop_release_bundle",
     dep = "//app:hello",
     target_platforms = [
         "//platforms:macos_arm64",
@@ -33,9 +26,10 @@ multi_platform_bundle(
     ],
 )
 
-# 1:N split transition for RBE: builds linux_x86_64 and linux_arm64_musl.
+# 1:N split transition: stages Linux x86_64 and Linux ARM64 musl artifacts together.
+# Marked manual so wildcard builds on macOS (without a Linux x86_64 exec pool) stay green.
 multi_platform_bundle(
-    name = "rbe_linux_multi_arch",
+    name = "linux_multi_arch_bundle",
     dep = "//app:hello",
     tags = ["manual"],
     target_platforms = [

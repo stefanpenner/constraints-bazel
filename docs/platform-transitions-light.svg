@@ -1,11 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 476" width="1060" height="476" role="img" aria-label="Platform transitions in Bazel: top terminal diff compares CLI --platforms flag loop (discards analysis cache) with single-graph transitions (warm cache, 0 flags); bottom shows 1:1 platform pinning (platform_pinned) and 1:N split transition (multi_platform_bundle) producing isolated platform-named outputs.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 476" width="1060" height="476" role="img" aria-label="Ordinary --platforms builds versus Starlark platform transitions: top compares per-invocation --platforms builds for ordinary apps and CI matrices against multi-configuration graphs for cross-platform dependencies; bottom shows a 1:1 fixed-platform payload (linux_arm64_appliance_payload) and a 1:N split transition (linux_multi_arch_bundle) staging outputs per platform.">
   <defs>
     <style>
       .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
       .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
       .eyebrow { font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; fill: #57606a; }
       .eyebrow-sm { font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; fill: #57606a; }
-      .code { font-size: 11.5px; font-weight: 600; fill: #1f2328; }
+      .code { font-size: 11px; font-weight: 600; fill: #1f2328; }
       .small { font-size: 10.5px; font-weight: 500; fill: #57606a; }
       .pill { font-size: 10.5px; font-weight: 700; }
     </style>
@@ -22,38 +22,39 @@
 
   <rect width="1060" height="476" rx="14" fill="#ffffff"/>
 
-  <!-- ==================== TOP TERMINAL DIFF (git-mq style) ==================== -->
+  <!-- ==================== TOP PARALLEL COMPARISON ==================== -->
   <rect x="20" y="16" width="482" height="106" rx="12" fill="#f6f8fa" stroke="#d0d7de"/>
-  <text x="34" y="34" class="sans eyebrow-sm" style="fill:#cf222e;">CLI --platforms Loop</text>
-  <text x="488" y="34" text-anchor="end" class="mono small" style="fill:#cf222e;">analysis cache wiped</text>
+  <text x="34" y="34" class="sans eyebrow-sm" style="fill:#0969da;">Ordinary Builds &amp; CI Matrices</text>
+  <text x="488" y="34" text-anchor="end" class="mono small">1 platform / invocation</text>
   <rect x="30" y="42" width="462" height="70" rx="8" fill="#ffffff" stroke="#d8dee4"/>
-  <text x="42" y="64" class="mono code" style="fill:#57606a;">$ bazel build //app:hello --platforms=:macos_arm64</text>
-  <rect x="36" y="76" width="450" height="28" rx="6" fill="#ffebe9"/>
-  <text x="42" y="94" class="mono code" style="fill:#cf222e;">$ bazel build //app:hello --platforms=:linux_arm64_musl</text>
+  <rect x="36" y="48" width="450" height="26" rx="6" fill="#f6f8fa"/>
+  <text x="44" y="65" class="mono code">$ bazel build //app:hello --platforms=:macos_arm64</text>
+  <rect x="36" y="80" width="450" height="26" rx="6" fill="#ddf4ff"/>
+  <text x="44" y="97" class="mono code" style="fill:#0969da;">$ bazel build //app:hello --platforms=:linux_arm64_musl</text>
 
-  <!-- Center Arrow -->
-  <line x1="508" y1="69" x2="548" y2="69" stroke="#0969da" stroke-width="2" marker-end="url(#arr-blue-l)"/>
+  <!-- Center neutral separator -->
+  <rect x="514" y="57" width="32" height="24" rx="12" fill="#eaeef2" stroke="#d0d7de"/>
+  <text x="530" y="73" text-anchor="middle" class="mono pill" style="fill:#57606a;">vs</text>
 
   <rect x="558" y="16" width="482" height="106" rx="12" fill="#f6f8fa" stroke="#d0d7de"/>
-  <text x="572" y="34" class="sans eyebrow-sm" style="fill:#1a7f37;">With Starlark Transitions</text>
-  <text x="1026" y="34" text-anchor="end" class="mono small" style="fill:#1a7f37;">warm cache · 1 graph</text>
+  <text x="572" y="34" class="sans eyebrow-sm" style="fill:#1a7f37;">Cross-Platform Dependencies</text>
+  <text x="1026" y="34" text-anchor="end" class="mono small">N configs in 1 graph</text>
   <rect x="568" y="42" width="462" height="70" rx="8" fill="#ffffff" stroke="#d8dee4"/>
   <rect x="574" y="48" width="450" height="26" rx="6" fill="#dafbe1"/>
-  <text x="582" y="65" class="mono code" style="fill:#1a7f37;">$ bazel build //release:all</text>
-  <text x="1016" y="65" text-anchor="end" class="mono small" style="fill:#1a7f37;"># 0 flags</text>
+  <text x="582" y="65" class="mono code" style="fill:#1a7f37;">$ bazel build //release:desktop_release_bundle</text>
   <rect x="574" y="80" width="450" height="26" rx="6" fill="#ddf4ff"/>
-  <text x="582" y="97" class="mono code" style="fill:#0969da;">$ bazel build //release:rbe_linux_multi_arch --config=rbe_sim</text>
+  <text x="582" y="97" class="mono code" style="fill:#0969da;">$ bazel build //release:linux_multi_arch_bundle --config=rbe_sim</text>
 
   <!-- ==================== PANEL HEADERS ==================== -->
-  <text x="261" y="148" text-anchor="middle" class="sans eyebrow">1. 1:1 Pinning (platform_pinned)</text>
-  <text x="799" y="148" text-anchor="middle" class="sans eyebrow">2. 1:N Split (multi_platform_bundle)</text>
+  <text x="261" y="148" text-anchor="middle" class="sans eyebrow">1. Fixed-Platform Payload (1:1)</text>
+  <text x="799" y="148" text-anchor="middle" class="sans eyebrow">2. Multi-Arch Release (1:N Split)</text>
 
   <!-- ==================== LEFT PANEL: 1:1 PINNING (x=20..502, y=160..458) ==================== -->
   <rect x="20" y="160" width="482" height="298" rx="14" fill="#f6f8fa" stroke="#d0d7de"/>
 
   <!-- Caller -->
   <rect x="36" y="176" width="450" height="60" rx="8" fill="#ffffff" stroke="#d8dee4"/>
-  <text x="48" y="198" class="mono code">//release:linux_only_daemon_arm64</text>
+  <text x="48" y="198" class="mono code">//release:linux_arm64_appliance_payload</text>
   <text x="474" y="198" text-anchor="end" class="mono small">macOS CLI</text>
   <text x="48" y="220" class="mono small">dep: //app:linux_only_daemon · target: :linux_arm64_musl</text>
 
@@ -70,11 +71,11 @@
 
   <rect x="48" y="326" width="426" height="52" rx="7" fill="#ffffff" stroke="#1a7f37" stroke-width="0.9"/>
   <text x="60" y="347" class="mono code" style="fill:#1a7f37;">✓ target_compatible_with @platforms//os:linux</text>
-  <text x="60" y="366" class="mono small">bazel-bin/release/linux_only_daemon_arm64.out</text>
+  <text x="60" y="366" class="mono small">bazel-bin/release/linux_arm64_appliance_payload.out</text>
 
   <!-- Bottom pills -->
   <rect x="36" y="406" width="218" height="32" rx="7" fill="#ffffff" stroke="#d8dee4"/>
-  <text x="145" y="426" text-anchor="middle" class="mono pill" style="fill:#1f2328;">builds on macOS · 0 flags</text>
+  <text x="145" y="426" text-anchor="middle" class="mono pill" style="fill:#1f2328;">payload stays Linux ARM64</text>
 
   <rect x="268" y="406" width="218" height="32" rx="7" fill="#ffffff" stroke="#d8dee4"/>
   <text x="377" y="426" text-anchor="middle" class="mono pill" style="fill:#57606a;">platform_transition_filegroup</text>
@@ -84,7 +85,7 @@
 
   <!-- Bundle Target -->
   <rect x="574" y="176" width="450" height="60" rx="8" fill="#ffffff" stroke="#d8dee4"/>
-  <text x="586" y="198" class="mono code">//release:rbe_linux_multi_arch</text>
+  <text x="586" y="198" class="mono code">//release:linux_multi_arch_bundle</text>
   <text x="1012" y="198" text-anchor="end" class="mono small">1 target</text>
   <text x="586" y="220" class="mono small">dep: //app:hello · [linux_x86_64, linux_arm64_musl]</text>
 
@@ -117,5 +118,5 @@
   <!-- Output Card -->
   <rect x="574" y="408" width="450" height="36" rx="7" fill="#ffffff" stroke="#d8dee4"/>
   <text x="588" y="430" class="mono code">ctx.split_attr.dep</text>
-  <text x="1012" y="430" text-anchor="end" class="mono small">manifest + both .out files</text>
+  <text x="1012" y="430" text-anchor="end" class="mono small">staged outputs + manifest</text>
 </svg>

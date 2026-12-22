@@ -121,7 +121,7 @@
   <rect x="780" y="198" width="246" height="74" rx="8" fill="#ffffff" stroke="#cf222e" stroke-width="0.9"/>
   <text x="792" y="219" class="mono code" style="fill:#cf222e;">✗ FAILED TO BUILD</text>
   <text x="792" y="240" class="mono small">bazel build succeeds on x86_64</text>
-  <text x="792" y="258" class="mono small">test action blocked (no arm64)</text>
+  <text x="792" y="258" class="mono small">cannot schedule (no arm64 pool)</text>
 
   <!-- Bottom Green Outcome: Two Pools -->
   <rect x="766" y="304" width="274" height="142" rx="12" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.6"/>

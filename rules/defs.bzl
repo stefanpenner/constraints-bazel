@@ -32,6 +32,7 @@ def _toy_tool_binary_impl(ctx):
         arguments = [args],
         inputs = depset(direct = [ctx.file.src], transitive = transitive_inputs),
         outputs = [out],
+        toolchain = TOOLCHAIN_TYPE,
         mnemonic = "ToyCompileTool",
         progress_message = "Compiling exec tool %s with %s" % (ctx.label, tc.toolchain_name),
     )
@@ -57,6 +58,7 @@ def _compile_app_actions(ctx, out):
         executable = ctx.executable.codegen,
         arguments = [banner.path],
         outputs = [banner],
+        toolchain = None,
         mnemonic = "ToyRunCodegen",
         progress_message = "Running exec codegen for %s" % ctx.label,
     )
@@ -84,6 +86,7 @@ def _compile_app_actions(ctx, out):
         arguments = [args],
         inputs = depset(direct = [ctx.file.src, banner], transitive = transitive_inputs),
         outputs = [out],
+        toolchain = TOOLCHAIN_TYPE,
         mnemonic = "ToyCompileApp",
         progress_message = "Compiling target %s with %s" % (ctx.label, tc.toolchain_name),
     )
@@ -121,6 +124,7 @@ def _toy_signed_app_impl(ctx):
         inputs = depset([unsigned]),
         outputs = [signed],
         exec_group = "signer",
+        toolchain = None,
         mnemonic = "ToySignApp",
         progress_message = "Signing %s on macOS exec_group" % ctx.label,
     )
@@ -163,7 +167,7 @@ def _toy_test_impl(ctx):
         is_executable = True,
         content = """#!/bin/sh
 set -eu
-grep -q "{expect}" "{path}"
+grep -Eq '{expect}' '{path}'
 echo "PASS: matched '{expect}' in {path}"
 """.format(expect = ctx.attr.expect, path = artifact.short_path),
     )

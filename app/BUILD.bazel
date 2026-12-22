@@ -65,7 +65,7 @@ toy_app(
 toy_test(
     name = "hello_test",
     artifact = ":hello",
-    expect = "PINNED",
+    expect = "^  sysroot[[:space:]]*: PINNED \\(",
 )
 
 # Inherits target_compatible_with (@platforms//os:linux) transitively from

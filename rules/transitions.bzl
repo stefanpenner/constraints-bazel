@@ -1,4 +1,10 @@
-"""Starlark transitions for 1:1 platform pinning and 1:N multi-platform builds."""
+"""Starlark transitions for fixed-platform dependencies and multi-platform staging bundles."""
+
+def _single_output(target, rule_name):
+    files = target[DefaultInfo].files.to_list()
+    if len(files) != 1:
+        fail("%s expects a single output file from %s, got %d" % (rule_name, target.label, len(files)))
+    return files[0]
 
 def _pin_platform_impl(_settings, attr):
     return {
@@ -13,10 +19,7 @@ _pin_platform_transition = transition(
 
 def _platform_pinned_impl(ctx):
     dep = ctx.attr.dep[0]
-    src_files = dep[DefaultInfo].files.to_list()
-    if len(src_files) != 1:
-        fail("platform_pinned expects a single output file, got %d" % len(src_files))
-    src = src_files[0]
+    src = _single_output(dep, "platform_pinned")
 
     out = ctx.actions.declare_file(ctx.label.name + ".out")
     ctx.actions.symlink(
@@ -45,10 +48,12 @@ platform_pinned = rule(
 )
 
 def _split_platforms_impl(_settings, attr):
-    return {
-        p.name: {"//command_line_option:platforms": [str(p)]}
-        for p in attr.target_platforms
-    }
+    result = {}
+    for p in attr.target_platforms:
+        if p.name in result:
+            fail("Duplicate platform name %r in target_platforms; platform names must be unique" % p.name)
+        result[p.name] = {"//command_line_option:platforms": [str(p)]}
+    return result
 
 _split_platforms_transition = transition(
     implementation = _split_platforms_impl,
@@ -59,20 +64,20 @@ _split_platforms_transition = transition(
 def _multi_platform_bundle_impl(ctx):
     lines = [
         "================================================================",
-        " MULTI-PLATFORM BUNDLE: %s" % ctx.label,
+        " MULTI-PLATFORM STAGING BUNDLE: %s" % ctx.label,
         "================================================================",
         "",
     ]
     out_files = []
 
     for plat_name, target in sorted(ctx.split_attr.dep.items()):
-        src = target[DefaultInfo].files.to_list()[0]
+        src = _single_output(target, "multi_platform_bundle")
         linked = ctx.actions.declare_file("%s/%s.out" % (ctx.label.name, plat_name))
         ctx.actions.symlink(output = linked, target_file = src)
         out_files.append(linked)
 
         lines.append("  [%s]" % plat_name)
-        lines.append("    bundled_path    : %s" % linked.path)
+        lines.append("    staged_path     : %s" % linked.path)
         lines.append("    platform_output : %s" % src.path)
         lines.append("")
 
@@ -94,6 +99,7 @@ multi_platform_bundle = rule(
         ),
         "target_platforms": attr.label_list(
             mandatory = True,
+            allow_empty = False,
         ),
     },
 )

@@ -1,7 +1,8 @@
 # Bazel 9 enables --incompatible_strict_action_env=true by default (static PATH
 # for actions with use_default_shell_env=True). Avoid unpinned --action_env=VAR.
 
-# Name output directories after the target platform (e.g. linux_arm64_musl-fastbuild).
+# Make target platforms readable in bazel-out paths (e.g. linux_arm64_musl-fastbuild).
+# Cosmetic for this tutorial; Bazel already isolates outputs per configuration without it.
 common --experimental_platform_in_output_dir
 
 # Simulate a uniform Linux x86_64 RBE pool ahead of the auto-detected @platforms//host.
