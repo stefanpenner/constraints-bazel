@@ -24,7 +24,7 @@
 
   <!-- ==================== ZONE HEADERS ==================== -->
   <text x="128" y="28" text-anchor="middle" class="sans eyebrow">1. Constraints</text>
-  <text x="412" y="28" text-anchor="middle" class="sans eyebrow">2. Platforms (Roles by Flag)</text>
+  <text x="412" y="28" text-anchor="middle" class="sans eyebrow">2. Platforms (Assigned Roles)</text>
   <text x="826" y="28" text-anchor="middle" class="sans eyebrow">3. Toolchain Resolution</text>
 
   <!-- ==================== COL 1: CONSTRAINTS (x=20..236, y=72..402) ==================== -->
@@ -58,7 +58,7 @@
 
   <!-- Bottom chip -->
   <rect x="32" y="366" width="192" height="24" rx="6" fill="#21262d"/>
-  <text x="128" y="382" text-anchor="middle" class="mono pill" style="fill:#c9d1d9;">select() · compatible_with</text>
+  <text x="128" y="382" text-anchor="middle" class="mono pill" style="fill:#c9d1d9;">select() · *_compatible_with</text>
 
   <!-- ==================== GUTTER 1 (x=236..294) ==================== -->
   <line x1="238" y1="236" x2="290" y2="236" stroke="#9da7b3" stroke-width="1.8" marker-end="url(#arr-muted-d)"/>
@@ -92,7 +92,7 @@
   <text x="318" y="356" class="mono small" style="fill:#7ee787;">--platforms</text>
 
   <rect x="306" y="382" width="216" height="20" rx="5" fill="#21262d"/>
-  <text x="414" y="396" text-anchor="middle" class="mono pill" style="fill:#c9d1d9;">same platform · role via flag</text>
+  <text x="414" y="396" text-anchor="middle" class="mono pill" style="fill:#c9d1d9;">same platform · any role</text>
 
   <!-- ==================== GUTTER 2 (x=534..612) ==================== -->
   <line x1="536" y1="224" x2="606" y2="224" stroke="#58a6ff" stroke-width="2" marker-end="url(#arr-blue-d)"/>

@@ -41,13 +41,13 @@
   <!-- ==================== LEFT PANEL: UNPINNED (x=20..504, y=116..426) ==================== -->
   <rect x="20" y="116" width="484" height="310" rx="14" fill="#f6f8fa" stroke="#d0d7de"/>
 
-  <!-- Unsealed Sandbox -->
+  <!-- Unpinned Compile Action -->
   <rect x="36" y="132" width="234" height="148" rx="10" fill="#ffffff" stroke="#cf222e" stroke-dasharray="5 4" stroke-width="1.3"/>
-  <text x="48" y="154" class="sans eyebrow-sm" style="fill:#cf222e;">Sandbox · Unsealed</text>
+  <text x="48" y="154" class="sans eyebrow-sm" style="fill:#cf222e;">Compile Action · Unpinned</text>
   <text x="48" y="178" class="mono code">clang / toy_cc</text>
 
   <rect x="48" y="192" width="210" height="28" rx="6" fill="#eaeef2"/>
-  <text x="58" y="210" class="mono small" style="fill:#1f2328;">inputs: main.src, banner.h</text>
+  <text x="58" y="210" class="mono small" style="fill:#1f2328;">inputs: main.src, *_banner.h</text>
 
   <rect x="48" y="228" width="210" height="28" rx="6" fill="#ffebe9" stroke="#cf222e" stroke-width="0.9"/>
   <text x="58" y="246" class="mono pill" style="fill:#cf222e;">✗ no --sysroot flag</text>
@@ -84,9 +84,9 @@
   <!-- ==================== RIGHT PANEL: PINNED (x=556..1040, y=116..426) ==================== -->
   <rect x="556" y="116" width="484" height="310" rx="14" fill="#f0f4f8" stroke="#d0d7de"/>
 
-  <!-- Sealed Sandbox -->
+  <!-- Hermetic Compile Action -->
   <rect x="572" y="132" width="452" height="148" rx="10" fill="#ffffff" stroke="#1a7f37" stroke-width="1.6"/>
-  <text x="586" y="154" class="sans eyebrow-sm" style="fill:#1a7f37;">Sandbox · Sealed</text>
+  <text x="586" y="154" class="sans eyebrow-sm" style="fill:#1a7f37;">Compile Action · Hermetic</text>
   <text x="1010" y="154" text-anchor="end" class="mono small" style="fill:#1a7f37;">0 host OS reads</text>
   <text x="586" y="176" class="mono code">clang --sysroot=sysroots/musl_1_2</text>
 
