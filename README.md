@@ -56,6 +56,31 @@ Bazel separates *what a machine is* from *which compiler a rule runs*.
 
 Bazel ranks two ordered lists: **execution platforms** (`--extra_execution_platforms`, `register_execution_platforms`, `--host_platform` last) and **toolchains** (`--extra_toolchains`, explicit `register_toolchains(...)` in [`MODULE.bazel`](MODULE.bazel)). For each execution platform, Bazel picks the first matching toolchain, then selects the highest-priority execution platform that satisfies every mandatory toolchain.
 
+### Toolchains as dependency injection
+
+Who supplies the compiler for [`//app:hello`](app/BUILD.bazel)? The `toy_app` rule asks for a compiler by type. During analysis, Bazel chooses a compatible implementation and gives the rule its `ToolchainInfo` provider. That's **dependency injection (DI)** at build time.
+
+| DI concept | How this repo uses it |
+|---|---|
+| Interface | [`//toolchains:compiler_type`](toolchains/BUILD.bazel) identifies the kind of toolchain the rule needs. |
+| Conditional binding | Each `toolchain()` pairs that type with an implementation and declares which execution and target platforms it supports. |
+| Registration | [`register_toolchains(...)`](MODULE.bazel) lists the candidates in priority order. |
+| Injection request | [`toy_app`](rules/defs.bzl) declares `toolchains = [TOOLCHAIN_TYPE]`. |
+| Injected value | `tc = ctx.toolchains[TOOLCHAIN_TYPE]` gives the rule access to `tc.compiler`, `tc.sysroot_files`, and other fields. |
+
+The [toolchain transition](https://bazel.build/extending/toolchains#toolchains_and_configurations) preserves the app's target configuration and pins the toolchain to the same execution platform. The [toolchain rule](toolchains/defs.bzl) chooses the configuration of each input. For a local cross-compile on Apple Silicon, that looks like this:
+
+```text
+//app:hello                                  target = Linux ARM64 musl
+└── //toolchains:mac_arm64_to_linux_arm64_impl
+    ├── compiler   cfg = "exec"              runs on macOS ARM64
+    └── sysroot    default target config     supplies Linux ARM64 musl files
+```
+
+What happens when the same app needs two different compilers in one build? A [split transition](#transitions-as-scoped-configuration-overrides) gives Bazel two configurations in which to resolve the same request.
+
+### Conditional builds
+
 Constraints also drive conditional builds in [`app/BUILD.bazel`](app/BUILD.bazel):
 - **Compound `select()`:** `config_setting` combines constraints and flags (`linux` + `arm64` + `-c opt`).
 - **Transitive skipping:** `//app:daemon_supervisor` skips automatically in wildcard builds on macOS because it depends on `//app:linux_only_daemon`.
@@ -124,6 +149,38 @@ bazel test //app:hello_test --//sysroots:hermetic=false
 ---
 
 ## 4. When a dependency needs a different platform
+
+### Transitions as scoped configuration overrides
+
+If [toolchains are dependency injection](#toolchains-as-dependency-injection), **transitions change the context in which injection happens**. Think of a Bazel configuration as a set of values passed implicitly from a target to its dependencies. A `select()` reads that context. An outgoing transition derives a new context for a particular dependency, leaving the parent and its other dependencies alone.
+
+Here's how the two rules in [`rules/transitions.bzl`](rules/transitions.bzl) compare with ordinary inheritance, in pseudocode.
+
+```python
+# Ordinary dependency — inherit the parent's configuration.
+build(dep, config)
+
+# platform_pinned — override the target platform for this dependency.
+build(dep, config.with_platform(linux_arm64_musl))
+
+# multi_platform_bundle — fork the context and build the same dependency twice.
+for platform in [macos_arm64, linux_arm64_musl]:
+    build(dep, config.with_platform(platform))
+```
+
+On an Apple Silicon Mac, the [`//release:desktop_release_bundle`](release/BUILD.bazel) example from the quick start gives you this graph.
+
+```text
+//release:desktop_release_bundle              caller's configuration
+├── //app:hello [macos_arm64]
+│   └── compiler_type → mac_arm64_to_mac_arm64_impl
+└── //app:hello [linux_arm64_musl]
+    └── compiler_type → mac_arm64_to_linux_arm64_impl
+```
+
+One label, two configured targets. Both copies of `//app:hello` ask for `//toolchains:compiler_type`. Bazel resolves that request independently in each branch, and the bundle collects both results through `ctx.split_attr.dep`.
+
+### Choosing the right mechanism
 
 Let **callers** choose what platform to build for (`--platforms`), **toolchains** choose how to build for it, and **execution configurations** (`cfg = "exec"`, `exec_groups`) choose where build tools run. Use a custom Starlark platform transition only when a dependency owns an **independent platform requirement**.
 
