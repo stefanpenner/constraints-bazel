@@ -2,8 +2,16 @@ load("//rules:defs.bzl", "toy_codegen_binary")
 
 package(default_visibility = ["//visibility:public"])
 
-# Build-time tool consumed via cfg = "exec".
+# Build-time tool consumed via cfg = "exec" (default execution group).
 toy_codegen_binary(
     name = "codegen",
+    mode = "codegen",
+    src = "codegen.src",
+)
+
+# Signing tool consumed via cfg = config.exec("signer") ("signer" exec group).
+toy_codegen_binary(
+    name = "signer",
+    mode = "signer",
     src = "codegen.src",
 )

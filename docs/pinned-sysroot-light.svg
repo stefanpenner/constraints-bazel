@@ -94,7 +94,7 @@
   <rect x="586" y="190" width="194" height="76" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="1.1"/>
   <text x="598" y="210" class="sans eyebrow-sm" style="fill:#0969da;">Action Inputs</text>
   <text x="598" y="232" class="mono small" style="fill:#0969da;">depset(sysroot_files)</text>
-  <text x="598" y="252" class="mono small" style="font-weight:700;fill:#0969da;">strict_action_env</text>
+  <text x="598" y="252" class="mono small" style="font-weight:700;fill:#0969da;">empty env (default)</text>
 
   <!-- Green Arrow -->
   <line x1="820" y1="228" x2="786" y2="228" stroke="#1a7f37" stroke-width="2" marker-end="url(#arr-green-l)"/>

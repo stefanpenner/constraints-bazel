@@ -14,7 +14,7 @@ A runnable Bazel 9 guide to cross-compilation, hermetic toolchains, and multi-pl
 
 ## Quick start
 
-Every target in this repo runs locally with Bazel 9. Each built `.out` file prints the toolchain, platforms, and sysroot Bazel selected.
+The commands below assume an Apple Silicon Mac (`macos_arm64`) running Bazel 9. On a Linux `x86_64` host, run targets that target Linux (`--platforms=//platforms:linux_arm64_musl` or `//release:rbe_linux_multi_arch`). Each built `.out` file prints the toolchain, platforms, and sysroot Bazel selected.
 
 ```sh
 # Build macOS, Linux ARM64, and a Linux-only daemon in one command
@@ -80,11 +80,11 @@ On a laptop, `host` and `exec` are the same machine. On Remote Build Execution (
 
 Cross-compilation lets one uniform Linux x86_64 worker pool compile almost every target OS and CPU while sharing a single remote cache across all laptops.
 
-When one rule has an action that needs special hardware—such as macOS code signing or a GPU—declare an `exec_group` instead of moving the whole build off the uniform pool. In [`rules/defs.bzl`](rules/defs.bzl), `//app:signed_hello` compiles on `linux_x86_64` and routes only its signing step to macOS via `exec_group = "signer"` (binding `_signer` with `cfg = config.exec("signer")`).
+When one rule has an action that needs special hardware—such as macOS code signing or a GPU—declare an `exec_group` instead of moving the whole build off the uniform pool. In [`rules/defs.bzl`](rules/defs.bzl), `//app:signed_hello` compiles on `linux_x86_64` and routes only its signing step to macOS via `exec_group = "signer"` (compiling `//tools:signer` for macOS via `cfg = config.exec("signer")`).
 
 ```sh
-# Inspect Bazel flipping //tools:codegen from target (linux_arm64_musl) to exec (linux_x86_64)
-bazel cquery --transitions=full //app:hello --config=rbe_sim --platforms=//platforms:linux_arm64_musl
+# Inspect TWO exec transitions on one target: codegen -> linux_x86_64, signer -> @platforms//host (macos_arm64)
+bazel cquery --transitions=full //app:signed_hello --config=rbe_sim --platforms=//platforms:linux_arm64_musl
 ```
 
 ---
@@ -142,7 +142,7 @@ cat bazel-bin/release/rbe_linux_multi_arch_manifest.txt
 
 Compiling only writes target bytes. `bazel test` must execute them.
 
-Bazel 9 enforces this through `@bazel_tools//tools/test:default_test_toolchain_type`. Each test runs on the first execution platform that satisfies all constraints of the target platform.
+Bazel 9 enforces this on the default `"test"` exec group via `@bazel_tools//tools/test:default_test_toolchain_type` (whose built-in toolchain sets `use_target_platform_constraints = True`). Each test runs on the first execution platform that satisfies all constraints of the target platform.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/test-routing-dark.svg">
@@ -161,7 +161,7 @@ Tests also inherit `target_compatible_with` transitively: `bazel test //...` on 
 ```sh
 # Blocked on x86_64-only pool, then passes once an ARM64 test pool is added
 bazel test //app:hello_test --config=rbe_sim --platforms=//platforms:linux_arm64_musl
-bazel test //app/... --config=rbe_with_arm64 --platforms=//platforms:linux_arm64_musl
+bazel test --build_tests_only //app/... --config=rbe_with_arm64 --platforms=//platforms:linux_arm64_musl
 ```
 
 ---

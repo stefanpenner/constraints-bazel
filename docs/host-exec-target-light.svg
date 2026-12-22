@@ -120,7 +120,7 @@
 
   <!-- Bottom property pills strip (3 pills) -->
   <rect x="312" y="372" width="142" height="24" rx="6" fill="#ffffff" stroke="#d0d7de"/>
-  <text x="383" y="388" text-anchor="middle" class="mono pill" style="fill:#1f2328;">strict_action_env</text>
+  <text x="383" y="388" text-anchor="middle" class="mono pill" style="fill:#1f2328;">empty action env</text>
 
   <rect x="462" y="372" width="138" height="24" rx="6" fill="#ffffff" stroke="#d0d7de"/>
   <text x="531" y="388" text-anchor="middle" class="mono pill" style="fill:#1f2328;">config_setting</text>

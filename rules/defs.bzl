@@ -8,12 +8,12 @@
 
 TOOLCHAIN_TYPE = "//toolchains:compiler_type"
 
-def _toy_codegen_binary_impl(ctx):
+def _toy_tool_binary_impl(ctx):
     tc = ctx.toolchains[TOOLCHAIN_TYPE]
     out = ctx.actions.declare_file(ctx.label.name)
 
     args = ctx.actions.args()
-    args.add("--mode", "codegen")
+    args.add("--mode", ctx.attr.mode)
     args.add("--toolchain", tc.toolchain_name)
     args.add("--exec-desc", tc.exec_desc)
     args.add("--target-desc", tc.target_desc)
@@ -32,17 +32,18 @@ def _toy_codegen_binary_impl(ctx):
         arguments = [args],
         inputs = depset(direct = [ctx.file.src], transitive = transitive_inputs),
         outputs = [out],
-        mnemonic = "ToyCompileCodegen",
-        progress_message = "Compiling exec codegen %s with %s" % (ctx.label, tc.toolchain_name),
+        mnemonic = "ToyCompileTool",
+        progress_message = "Compiling exec tool %s with %s" % (ctx.label, tc.toolchain_name),
     )
 
     return [DefaultInfo(executable = out, files = depset([out]))]
 
 toy_codegen_binary = rule(
-    implementation = _toy_codegen_binary_impl,
+    implementation = _toy_tool_binary_impl,
     executable = True,
     attrs = {
         "src": attr.label(allow_single_file = True, mandatory = True),
+        "mode": attr.string(default = "codegen"),
     },
     toolchains = [TOOLCHAIN_TYPE],
 )
@@ -138,10 +139,9 @@ toy_signed_app = rule(
             mandatory = True,
         ),
         "_signer": attr.label(
-            default = "//toolchains:signer.sh",
+            default = "//tools:signer",
             executable = True,
             cfg = config.exec("signer"),
-            allow_single_file = True,
         ),
     },
     toolchains = [TOOLCHAIN_TYPE],

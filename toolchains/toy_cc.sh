@@ -54,6 +54,26 @@ codegen_source_template       = $(cat "$SRC")
 HDR
 EOF
   chmod +x "$OUT"
+elif [ "$MODE" = "signer" ]; then
+  # Emit an executable signing tool stamped with the platform it was compiled for.
+  # Because toy_signed_app binds _signer with cfg = config.exec("signer"), Bazel
+  # compiles this binary for the "signer" exec_group (macos_arm64), NOT the default
+  # exec platform (linux_x86_64)!
+  cat > "$OUT" <<EOF
+#!/bin/sh
+set -eu
+IN="\$1"
+OUT_SIGNED="\$2"
+{
+  cat "\$IN"
+  echo ""
+  echo "--- Specialty Exec Group: signer (cfg = config.exec(\"signer\")) ---"
+  echo "  signer_compiled_by_toolchain : ${TOOLCHAIN}"
+  echo "  signer_built_for_platform    : ${TARGET_DESC}"
+  echo "  signature                    : codesign_sim_cksum:\$(cksum "\$IN" | awk '{print \$1}')"
+} > "\$OUT_SIGNED"
+EOF
+  chmod +x "$OUT"
 elif [ "$MODE" = "app" ]; then
   {
     echo "================================================================"
