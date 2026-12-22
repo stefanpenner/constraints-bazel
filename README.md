@@ -49,7 +49,7 @@ Before Bazel can select a compiler, it needs a vocabulary for machines.
 
 On a laptop, `host` and `exec` are the same machine. On RBE, your MacBook (`@platforms//host`) evaluates `BUILD` files and dispatches actions to a Linux x86_64 worker (`exec`) to build a Linux ARM64 binary (`target`).
 
-When `//app:hello` runs a build-time code generator (`//tools:codegen`), that tool cannot target `linux_arm64_musl` (wrong CPU for the worker) and cannot target `macos_arm64` (wrong OS for the worker—why Bazel replaced legacy `cfg = "host"`). Declaring `cfg = "exec"` in [`rules/defs.bzl`](rules/defs.bzl) compiles `//tools:codegen` for the `exec` worker (`linux_x86_64 -> linux_x86_64`) while compiling `//app:hello` for `target` (`linux_x86_64 -> linux_arm64_musl`).
+When `//app:hello` runs a build-time code generator (`//tools:codegen`), that tool cannot target `linux_arm64_musl` (wrong CPU for the worker) or `macos_arm64` (wrong OS for the worker). Declaring `cfg = "exec"` in [`rules/defs.bzl`](rules/defs.bzl) compiles `//tools:codegen` for the `exec` worker (`linux_x86_64 -> linux_x86_64`) while compiling `//app:hello` for `target` (`linux_x86_64 -> linux_arm64_musl`).
 
 **Uniform build farms and specialty pools:** Cross-compilation lets one cheap pool of Linux x86_64 workers compile and link almost every target (Linux x86_64, Linux ARM64, Windows, WASM) while sharing one cache across macOS, Linux, and Windows laptops. Specialty `exec` pools handle the two actions that cannot run on x86_64 Linux:
 
@@ -79,7 +79,7 @@ In [`sysroots/BUILD.bazel`](sysroots/BUILD.bazel) and [`toolchains/defs.bzl`](to
 
 Looping `bazel build --platforms=...` on the CLI discards Bazel's analysis cache on every flag change and forces scripts to remember which platform each target requires.
 
-**Starlark transitions** ([`rules/transitions.bzl`](rules/transitions.bzl)) set `//command_line_option:platforms` on dependency edges so multiple target platforms build in one graph. With `--experimental_platform_in_output_dir` in [`.bazelrc`](.bazelrc), Bazel isolates each platform in a readable output directory (`bazel-out/linux_arm64_musl-fastbuild/`, `bazel-out/linux_x86_64-fastbuild/`) instead of legacy `darwin_arm64-fastbuild-ST-<hash>/`:
+**Starlark transitions** ([`rules/transitions.bzl`](rules/transitions.bzl)) set `//command_line_option:platforms` on dependency edges so multiple target platforms build in one graph. With `--experimental_platform_in_output_dir` in [`.bazelrc`](.bazelrc), Bazel isolates each platform in its own output directory (`bazel-out/linux_arm64_musl-fastbuild/`, `bazel-out/linux_x86_64-fastbuild/`):
 
 - **1:1 pinning (`platform_pinned`):** Wraps one target with a fixed `target_platform` (the pattern behind `aspect_bazel_lib`'s `platform_transition_filegroup` and `rules_oci`'s `oci_image`). Because the transition runs before `target_compatible_with`, `//release:linux_only_daemon_arm64` builds on macOS with zero CLI flags.
 - **1:N split (`multi_platform_bundle`):** Fans one dependency out to N platforms in parallel and reads all N outputs via `ctx.split_attr.dep`.

@@ -28,42 +28,40 @@
   <text x="530" y="28" text-anchor="middle" class="sans eyebrow">2. Uniform Exec Farm (Linux x86_64)</text>
   <text x="944" y="28" text-anchor="middle" class="sans eyebrow">3. Specialty &amp; Target</text>
 
-  <!-- ==================== LEFT ZONE: HOST (x=20..212, y=102..386) ==================== -->
-  <rect x="20" y="102" width="192" height="284" rx="12" fill="#161b22" stroke="#30363d"/>
+  <!-- ==================== LEFT ZONE: HOST (x=20..212, y=118..360) ==================== -->
+  <rect x="20" y="118" width="192" height="242" rx="12" fill="#161b22" stroke="#30363d"/>
   <!-- Laptop icon -->
-  <g transform="translate(34,115)">
+  <g transform="translate(34,131)">
     <rect x="2" y="2.5" width="12" height="8.5" rx="1.4" fill="none" stroke="#f0f6fc" stroke-width="1.4"/>
     <path d="M0.5 13h15" stroke="#f0f6fc" stroke-width="1.5" stroke-linecap="round"/>
   </g>
-  <text x="56" y="128" class="mono title">@platforms//host</text>
-  <text x="34" y="146" class="mono small">macos_arm64 (auto)</text>
+  <text x="56" y="144" class="mono title">@platforms//host</text>
+  <text x="34" y="162" class="mono small">macos_arm64 (auto)</text>
 
   <!-- Host job pills -->
-  <rect x="32" y="162" width="168" height="32" rx="7" fill="#0d1117" stroke="#30363d"/>
-  <circle cx="46" cy="178" r="3.5" fill="#58a6ff"/>
-  <text x="58" y="182" class="mono code">Bazel CLI</text>
-  <text x="188" y="182" text-anchor="end" class="mono small">server</text>
+  <rect x="32" y="178" width="168" height="32" rx="7" fill="#0d1117" stroke="#30363d"/>
+  <circle cx="46" cy="194" r="3.5" fill="#58a6ff"/>
+  <text x="58" y="198" class="mono code">Bazel CLI</text>
+  <text x="188" y="198" text-anchor="end" class="mono small">server</text>
 
-  <rect x="32" y="202" width="168" height="32" rx="7" fill="#0d1117" stroke="#30363d"/>
-  <circle cx="46" cy="218" r="3.5" fill="#58a6ff"/>
-  <text x="58" y="222" class="mono code">BUILD / .bzl</text>
-  <text x="188" y="222" text-anchor="end" class="mono small">graph</text>
+  <rect x="32" y="218" width="168" height="32" rx="7" fill="#0d1117" stroke="#30363d"/>
+  <circle cx="46" cy="234" r="3.5" fill="#58a6ff"/>
+  <text x="58" y="238" class="mono code">BUILD / .bzl</text>
+  <text x="188" y="238" text-anchor="end" class="mono small">graph</text>
 
-  <rect x="32" y="242" width="168" height="32" rx="7" fill="#0d1117" stroke="#30363d"/>
-  <circle cx="46" cy="258" r="3.5" fill="#58a6ff"/>
-  <text x="58" y="262" class="mono code">resolve</text>
-  <text x="188" y="262" text-anchor="end" class="mono small">plan</text>
+  <rect x="32" y="258" width="168" height="32" rx="7" fill="#0d1117" stroke="#30363d"/>
+  <circle cx="46" cy="274" r="3.5" fill="#58a6ff"/>
+  <text x="58" y="278" class="mono code">resolve</text>
+  <text x="188" y="278" text-anchor="end" class="mono small">plan</text>
 
-  <!-- Why cfg="host" fails pill -->
-  <rect x="32" y="294" width="168" height="76" rx="8" fill="#2b2108" stroke="#d29922" stroke-width="0.9"/>
-  <text x="44" y="315" class="mono pill" style="fill:#f2cc60;">cfg = "host" ✗</text>
-  <text x="44" y="335" class="mono small" style="fill:#f8e3a1;">Mach-O tool fails</text>
-  <text x="44" y="353" class="mono small" style="fill:#f8e3a1;">on Linux exec</text>
+  <!-- Neutral RBE property chip -->
+  <rect x="32" y="310" width="168" height="32" rx="7" fill="#21262d"/>
+  <text x="116" y="330" text-anchor="middle" class="mono pill" style="fill:#c9d1d9;">0 build actions on RBE</text>
 
   <!-- ==================== ARROW: HOST -> EXEC ==================== -->
-  <line x1="214" y1="244" x2="278" y2="244" stroke="#58a6ff" stroke-width="2" marker-end="url(#arr-blue-d)"/>
-  <text x="246" y="233" text-anchor="middle" class="mono small" style="font-weight:700;fill:#79c0ff;">dispatch</text>
-  <text x="246" y="260" text-anchor="middle" class="mono small">actions</text>
+  <line x1="214" y1="239" x2="278" y2="239" stroke="#58a6ff" stroke-width="2" marker-end="url(#arr-blue-d)"/>
+  <text x="246" y="228" text-anchor="middle" class="mono small" style="font-weight:700;fill:#79c0ff;">dispatch</text>
+  <text x="246" y="255" text-anchor="middle" class="mono small">actions</text>
 
   <!-- ==================== CENTER HERO: EXEC FARM (x=282..778, y=46..428) ==================== -->
   <rect x="282" y="46" width="496" height="382" rx="14" fill="#131922" stroke="#30363d" stroke-width="1.6"/>
