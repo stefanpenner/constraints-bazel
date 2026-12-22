@@ -67,3 +67,11 @@ toy_test(
     artifact = ":hello",
     expect = "PINNED",
 )
+
+# Inherits target_compatible_with (@platforms//os:linux) transitively from
+# :linux_only_daemon: skipped by `bazel test //...` on macOS, runs on Linux.
+toy_test(
+    name = "linux_daemon_test",
+    artifact = ":linux_only_daemon",
+    expect = "USE_IO_URING_LINUX=1",
+)

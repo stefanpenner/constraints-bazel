@@ -92,21 +92,40 @@ Looping `bazel build --platforms=...` on the CLI discards Bazel's analysis cache
 
 ---
 
-## 5. Experiments
+## 5. Running tests across platforms
+
+Cross-compilation separates `exec` from `target` during `bazel build`, because a compiler only writes target bytes. `bazel test` must **execute** those target bytes.
+
+Bazel 9 enforces this through `@bazel_tools//tools/test:default_test_toolchain_type`. By default, Bazel runs each test on the first execution platform that matches **all** constraints of the target platform:
+
+- **Uniform x86_64 pool only (`--config=rbe_sim`):** `bazel test //app:hello_test --platforms=//platforms:linux_arm64_musl` compiles the ARM64 binary on `linux_x86_64`, then fails at analysis time because no `linux_arm64_musl` execution platform can run it.
+- **Two-pool execution (`--config=rbe_with_arm64`):** Adding `--extra_execution_platforms=//platforms:linux_x86_64,//platforms:linux_arm64_musl` compiles on the cheap `x86_64` pool and routes only the test action to `arm64`.
+- **Automatic skipping:** Tests inherit `target_compatible_with` transitively. On macOS, `bazel test //...` runs `//app:hello_test` and skips `//app:linux_daemon_test`; targeting `linux_arm64_musl` with `--config=rbe_with_arm64` runs both.
+- **Emulation fallback:** When no native target workers exist, register a custom toolchain for `@bazel_tools//tools/test:default_test_toolchain_type` (for example, wrapping `qemu-aarch64-static` via `--run_under`).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/test-routing-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="docs/test-routing-light.svg">
+  <img alt="Running cross-platform tests in Bazel 9: top terminal diff compares testing linux_arm64_musl on an x86_64-only RBE pool (blocked by default_test_toolchain_type) against adding a secondary linux_arm64_musl test pool (compile on x86_64, test on arm64); bottom flow shows test targets, two-pool execution routing, and pass or analysis-error outcomes." src="docs/test-routing-light.svg" width="1060">
+</picture>
+
+---
+
+## 6. Experiments
 
 Each built `.out` file prints the selected toolchain, `exec` platform, `target` platform, `codegen` platform, `select()` branch, and sysroot.
 
 ```sh
-# 1. Transitive target_compatible_with skipping on macOS (skips linux_only_daemon AND daemon_supervisor)
-bazel build //app:all --show_result=20
+# 1. Transitive target_compatible_with skipping on macOS (skips linux_only_daemon, daemon_supervisor, linux_daemon_test)
+bazel test //...
 
 # 2. Compound config_setting (-c opt + linux + arm64)
 bazel build //app:hello -c opt --platforms=//platforms:linux_arm64_musl
 head -n 10 bazel-bin/app/hello.out
 
-# 3. Bazel 9 test routing: x86_64-only RBE rejects ARM64 test; adding ARM64 pool passes
+# 3. Bazel 9 test routing: x86_64-only RBE blocks ARM64 test; adding ARM64 pool runs both tests
 bazel test //app:hello_test --config=rbe_sim --platforms=//platforms:linux_arm64_musl
-bazel test //app:hello_test --config=rbe_with_arm64 --platforms=//platforms:linux_arm64_musl
+bazel test //app/... --config=rbe_with_arm64 --platforms=//platforms:linux_arm64_musl
 
 # 4. Break toolchain resolution (no macos_arm64 -> linux_x86_64 compiler), inspect explicit order trace
 bazel build //app:hello --platforms=//platforms:linux_x86_64 --config=debug_tc
@@ -123,7 +142,7 @@ cat bazel-bin/release/rbe_linux_multi_arch_manifest.txt
 
 ---
 
-## 6. Reference
+## 7. Reference
 
 | File | Bazel 9 idiom | Production equivalent |
 |---|---|---|
