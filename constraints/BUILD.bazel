@@ -1,0 +1,55 @@
+# Constraints are the vocabulary Bazel uses to describe machines and ABIs.
+#
+#   constraint_setting = an AXIS (dimension), e.g. "os", "cpu", "libc"
+#   constraint_value   = a POINT on that axis, e.g. "linux", "arm64", "musl_1_2"
+#
+# In real production repos, os and cpu usually come from @platforms//os:* and
+# @platforms//cpu:*. We define them right here so there is zero hidden magic.
+
+package(default_visibility = ["//visibility:public"])
+
+# --- Axis 1: Operating System ---
+constraint_setting(name = "os")
+
+constraint_value(
+    name = "macos",
+    constraint_setting = ":os",
+)
+
+constraint_value(
+    name = "linux",
+    constraint_setting = ":os",
+)
+
+# --- Axis 2: CPU Architecture ---
+constraint_setting(name = "cpu")
+
+constraint_value(
+    name = "arm64",
+    constraint_setting = ":cpu",
+)
+
+constraint_value(
+    name = "x86_64",
+    constraint_setting = ":cpu",
+)
+
+# --- Axis 3: System C Library / SDK ABI ---
+# Notice constraints are NOT limited to OS and CPU!
+# You can model libc, GPU vendor, FIPS compliance, sanitizer mode, etc.
+constraint_setting(name = "libc")
+
+constraint_value(
+    name = "darwin_sdk",
+    constraint_setting = ":libc",
+)
+
+constraint_value(
+    name = "glibc_2_35",
+    constraint_setting = ":libc",
+)
+
+constraint_value(
+    name = "musl_1_2",
+    constraint_setting = ":libc",
+)

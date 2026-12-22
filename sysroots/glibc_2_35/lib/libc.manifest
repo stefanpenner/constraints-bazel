@@ -1,0 +1,4 @@
+LIBC=glibc-2.35
+ARCH=x86_64
+FORMAT=ELF64
+PIN=sha256:4c2d7a90_glibc_2_35

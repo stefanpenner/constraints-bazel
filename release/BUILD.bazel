@@ -1,0 +1,59 @@
+# Platform-pinned release targets: build multiple target platforms in ONE
+# `bazel build` invocation with ZERO `--platforms=...` CLI flags and ZERO
+# analysis-cache invalidation!
+
+load("//rules:transitions.bzl", "multi_platform_bundle", "platform_pinned")
+
+package(default_visibility = ["//visibility:public"])
+
+# ---------------------------------------------------------------------------
+# 1:1 Platform Pinning (like bazel-lib's platform_transition_filegroup)
+# ---------------------------------------------------------------------------
+
+platform_pinned(
+    name = "hello_macos_arm64",
+    dep = "//app:hello",
+    target_platform = "//platforms:macos_arm64",
+)
+
+platform_pinned(
+    name = "hello_linux_arm64",
+    dep = "//app:hello",
+    target_platform = "//platforms:linux_arm64_musl",
+)
+
+# Notice how pinning fixes target_compatible_with seamlessly:
+#   - `bazel build //app:linux_only_daemon` FAILS on macOS (incompatible).
+#   - `bazel build //release:linux_only_daemon_arm64` SUCCEEDS on macOS
+#     with zero flags because the transition sets --platforms first!
+platform_pinned(
+    name = "linux_only_daemon_arm64",
+    dep = "//app:linux_only_daemon",
+    target_platform = "//platforms:linux_arm64_musl",
+)
+
+# ---------------------------------------------------------------------------
+# 1:N Split Transition (Single target -> multiple platforms in parallel)
+# ---------------------------------------------------------------------------
+
+# Builds BOTH macOS ARM64 and Linux ARM64 musl in one graph from a Mac!
+multi_platform_bundle(
+    name = "local_multi_platform",
+    dep = "//app:hello",
+    target_platforms = [
+        "//platforms:macos_arm64",
+        "//platforms:linux_arm64_musl",
+    ],
+)
+
+# Builds BOTH Linux x86_64 (glibc) and Linux ARM64 (musl) in one graph on RBE!
+# Usage: bazel build //release:rbe_linux_multi_arch --config=rbe_sim
+multi_platform_bundle(
+    name = "rbe_linux_multi_arch",
+    dep = "//app:hello",
+    tags = ["manual"],  # Requires Linux x86_64 exec platform (--config=rbe_sim)
+    target_platforms = [
+        "//platforms:linux_x86_64",
+        "//platforms:linux_arm64_musl",
+    ],
+)

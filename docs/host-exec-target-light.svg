@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 500" width="1060" height="500" role="img" aria-label="Host versus Exec versus Target decoupling in Bazel: Host (macOS arm64 laptop) runs Bazel CLI and analysis; Exec (Linux x86_64 RBE worker) runs actions, applying cfg=exec transition so codegen targets linux_x86_64 while app compiles with linux_x86_64 to linux_arm64_musl cross-toolchain; Target (Linux arm64 musl server) runs the final binary.">
+  <defs>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace; }
+      .eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; fill: #656d76; }
+      .eyebrow-sm { font-size: 9.5px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; fill: #656d76; }
+      .sub { font-size: 10.5px; font-weight: 500; fill: #848d97; }
+      .h2 { font-size: 13.5px; font-weight: 700; fill: #1f2328; }
+      .code { font-size: 11.5px; font-weight: 600; fill: #1f2328; }
+      .code-sm { font-size: 10.5px; font-weight: 500; fill: #656d76; }
+      .body { font-size: 11.5px; font-weight: 400; fill: #656d76; }
+      .pill { font-size: 10px; font-weight: 700; }
+      .edge { font-size: 10.5px; font-weight: 600; }
+    </style>
+    <marker id="arr-blue-l" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0969da"/>
+    </marker>
+    <marker id="arr-green-l" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#1a7f37"/>
+    </marker>
+    <marker id="arr-amber-l" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#bf8700"/>
+    </marker>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="1059" height="499" rx="14" fill="#ffffff" stroke="#d0d7de"/>
+
+  <!-- ==================== TOP MODE COMPARISON BANNER ==================== -->
+  <rect x="20" y="16" width="496" height="54" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+  <rect x="34" y="28" width="94" height="20" rx="10" fill="#eaeef2"/>
+  <text x="81" y="42" text-anchor="middle" class="sans pill" style="fill:#1f2328;">LOCAL BUILD</text>
+  <text x="140" y="38" class="mono code">Host == Exec (macos_arm64)</text>
+  <text x="140" y="55" class="sans body">Your laptop runs both Bazel AND all build actions.</text>
+
+  <rect x="536" y="16" width="504" height="54" rx="10" fill="#f0f7ff" stroke="#0969da"/>
+  <rect x="550" y="28" width="124" height="20" rx="10" fill="#0969da"/>
+  <text x="612" y="42" text-anchor="middle" class="sans pill" style="fill:#ffffff;">RBE / DECOUPLED</text>
+  <text x="686" y="38" class="mono code" style="fill:#0969da;">Host != Exec != Target</text>
+  <text x="686" y="55" class="sans body" style="fill:#0969da;">macOS laptop -> Linux x86_64 worker -> Linux ARM64 prod</text>
+
+  <!-- ==================== COLUMN HEADERS ==================== -->
+  <text x="142" y="96" text-anchor="middle" class="sans eyebrow">1. Host Machine</text>
+  <text x="142" y="110" text-anchor="middle" class="sans sub">--host_platform · runs Bazel CLI</text>
+
+  <text x="526" y="96" text-anchor="middle" class="sans eyebrow">2. Exec Machine (RBE Worker)</text>
+  <text x="526" y="110" text-anchor="middle" class="sans sub">--extra_execution_platforms · runs actions</text>
+
+  <text x="912" y="96" text-anchor="middle" class="sans eyebrow">3. Target Machine</text>
+  <text x="912" y="110" text-anchor="middle" class="sans sub">--platforms · runs final artifact</text>
+
+  <!-- ==================== COL 1: HOST (x=20..264, w=244) ==================== -->
+  <rect x="20" y="122" width="244" height="358" rx="12" fill="#f6f8fa" stroke="#d0d7de"/>
+
+  <rect x="34" y="136" width="216" height="56" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+  <text x="46" y="154" class="sans eyebrow-sm">Developer Laptop</text>
+  <text x="46" y="174" class="mono code">//platforms:macos_arm64</text>
+
+  <rect x="34" y="206" width="216" height="148" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+  <text x="46" y="226" class="sans eyebrow-sm">What runs on Host</text>
+  <text x="46" y="248" class="sans body">• Bazel server &amp; Skyframe graph</text>
+  <text x="46" y="268" class="sans body">• Evaluates BUILD &amp; .bzl files</text>
+  <text x="46" y="288" class="sans body">• Resolves toolchains &amp; transitions</text>
+  <text x="46" y="308" class="sans body">• Uploads inputs &amp; dispatches</text>
+  <text x="46" y="328" class="sans body">  actions to Exec workers</text>
+
+  <rect x="34" y="368" width="216" height="98" rx="8" fill="#fffbeb" stroke="#bf8700"/>
+  <text x="46" y="388" class="sans eyebrow-sm" style="fill:#7d4e00;">Why cfg="host" Was Replaced</text>
+  <text x="46" y="408" class="sans body" style="fill:#7d4e00;">Building tools for HOST breaks</text>
+  <text x="46" y="425" class="sans body" style="fill:#7d4e00;">when Host (macOS) != Exec (Linux):</text>
+  <text x="46" y="443" class="mono code-sm" style="fill:#7d4e00;">Linux worker can't run Mach-O!</text>
+
+  <!-- ==================== GUTTER 1 (x=264..332) ==================== -->
+  <path d="M 266 290 L 328 290" fill="none" stroke="#0969da" stroke-width="1.9" marker-end="url(#arr-blue-l)"/>
+  <text x="297" y="276" text-anchor="middle" class="sans edge" style="fill:#0969da;">dispatch</text>
+  <text x="297" y="306" text-anchor="middle" class="sans sub" style="fill:#0969da;">actions</text>
+
+  <!-- ==================== COL 2: EXEC (x=332..720, w=388) ==================== -->
+  <rect x="332" y="122" width="388" height="358" rx="12" fill="#f0f7ff" stroke="#0969da"/>
+
+  <!-- Exec platform bar -->
+  <rect x="346" y="136" width="360" height="44" rx="8" fill="#ffffff" stroke="#0969da"/>
+  <text x="358" y="154" class="sans eyebrow-sm" style="fill:#0969da;">Remote Linux Worker · exec_properties</text>
+  <text x="358" y="172" class="mono code" style="fill:#0969da;">//platforms:linux_x86_64  (glibc_2_35)</text>
+
+  <!-- Step A: cfg="exec" codegen -->
+  <rect x="346" y="194" width="360" height="122" rx="8" fill="#fffbeb" stroke="#bf8700"/>
+  <rect x="358" y="205" width="92" height="18" rx="9" fill="#bf8700"/>
+  <text x="404" y="218" text-anchor="middle" class="mono pill" style="fill:#ffffff;">cfg = "exec"</text>
+  <text x="458" y="218" class="mono code" style="fill:#7d4e00;">//tools:codegen</text>
+
+  <text x="358" y="241" class="sans body" style="fill:#7d4e00;">Exec transition sets tool's <tspan class="mono code-sm" style="fill:#7d4e00;font-weight:700;">target = exec</tspan> (linux_x86_64)</text>
+  <text x="358" y="261" class="mono code-sm" style="fill:#7d4e00;">1. Toolchain: linux_x86_64 -&gt; linux_x86_64</text>
+  <text x="358" y="280" class="mono code-sm" style="fill:#7d4e00;">2. Runs ELF x86_64 codegen binary ON worker</text>
+  <text x="358" y="299" class="mono code-sm" style="fill:#7d4e00;">3. Emits pure data file: hello_banner.h</text>
+
+  <!-- Data arrow between Step A and Step B -->
+  <line x1="416" y1="318" x2="416" y2="344" stroke="#bf8700" stroke-width="1.8" marker-end="url(#arr-amber-l)"/>
+  <text x="428" y="335" class="mono code-sm" style="fill:#7d4e00;">hello_banner.h (target-independent data)</text>
+
+  <!-- Step B: cfg="target" app compile -->
+  <rect x="346" y="348" width="360" height="118" rx="8" fill="#ffffff" stroke="#0969da"/>
+  <rect x="358" y="359" width="104" height="18" rx="9" fill="#0969da"/>
+  <text x="410" y="372" text-anchor="middle" class="mono pill" style="fill:#ffffff;">cfg = "target"</text>
+  <text x="470" y="372" class="mono code" style="fill:#0969da;">//app:hello</text>
+
+  <text x="358" y="395" class="sans body">Compiles on <tspan class="mono code-sm" style="fill:#0969da;">linux_x86_64</tspan>, targets <tspan class="mono code-sm" style="fill:#116329;">linux_arm64_musl</tspan></text>
+  <text x="358" y="415" class="mono code-sm" style="fill:#1f2328;">1. Toolchain: linux_x86_64 -&gt; linux_arm64_musl</text>
+  <text x="358" y="434" class="mono code-sm" style="fill:#1f2328;">2. Inputs: main.src + hello_banner.h + musl_1_2</text>
+  <text x="358" y="453" class="mono code-sm" style="fill:#116329;">3. Output: bazel-bin/app/hello.out (ARM64 ELF)</text>
+
+  <!-- ==================== GUTTER 2 (x=720..784) ==================== -->
+  <path d="M 722 406 L 780 406" fill="none" stroke="#1a7f37" stroke-width="1.9" marker-end="url(#arr-green-l)"/>
+  <text x="751" y="392" text-anchor="middle" class="sans edge" style="fill:#116329;">ship</text>
+  <text x="751" y="422" text-anchor="middle" class="sans sub" style="fill:#116329;">artifact</text>
+
+  <!-- ==================== COL 3: TARGET (x=784..1040, w=256) ==================== -->
+  <rect x="784" y="122" width="256" height="358" rx="12" fill="#ecfdf3" stroke="#1a7f37"/>
+
+  <rect x="798" y="136" width="228" height="56" rx="8" fill="#ffffff" stroke="#1a7f37"/>
+  <text x="810" y="154" class="sans eyebrow-sm" style="fill:#116329;">Production Server</text>
+  <text x="810" y="174" class="mono code" style="fill:#116329;">//platforms:linux_arm64_musl</text>
+
+  <rect x="798" y="206" width="228" height="122" rx="8" fill="#ffffff" stroke="#1a7f37"/>
+  <text x="810" y="226" class="sans eyebrow-sm" style="fill:#116329;">Target-Specific Behavior</text>
+  <text x="810" y="248" class="mono code-sm" style="fill:#1f2328;">select("//constraints:linux")</text>
+  <text x="810" y="266" class="mono code-sm" style="fill:#116329;">  -&gt; USE_EPOLL_LINUX=1</text>
+  <text x="810" y="290" class="mono code-sm" style="fill:#1f2328;">target_compatible_with:</text>
+  <text x="810" y="308" class="mono code-sm" style="fill:#116329;">  //app:linux_only_daemon ✓</text>
+
+  <rect x="798" y="342" width="228" height="124" rx="8" fill="#ffffff" stroke="#1a7f37"/>
+  <text x="810" y="362" class="sans eyebrow-sm" style="fill:#116329;">Built Output (hello.out)</text>
+  <text x="810" y="384" class="sans body" style="fill:#116329;">• Linked vs pinned musl 1.2.5</text>
+  <text x="810" y="404" class="sans body" style="fill:#116329;">• Zero macOS host leakage</text>
+  <text x="810" y="424" class="sans body" style="fill:#116329;">• Zero x86_64 glibc leakage</text>
+  <text x="810" y="446" class="mono code-sm" style="fill:#116329;">cquery --transitions=full</text>
+</svg>

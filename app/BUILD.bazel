@@ -1,0 +1,28 @@
+load("//rules:defs.bzl", "toy_app")
+
+package(default_visibility = ["//visibility:public"])
+
+# Portable app: builds for any platform with a matching toolchain.
+# Demonstrates select() matching directly against constraint_values!
+toy_app(
+    name = "hello",
+    codegen = "//tools:codegen",
+    platform_define = select({
+        "//constraints:macos": "USE_KQUEUE_DARWIN=1",
+        "//constraints:linux": "USE_EPOLL_LINUX=1",
+    }),
+    src = "main.src",
+)
+
+# Linux-only target: demonstrates target_compatible_with!
+#   - On macOS default (`bazel build //...`): Bazel cleanly SKIPS this target.
+#   - Cross-compiling (`bazel build //... --platforms=//platforms:linux_arm64_musl`): BUILDS!
+toy_app(
+    name = "linux_only_daemon",
+    codegen = "//tools:codegen",
+    platform_define = "USE_IO_URING_LINUX=1",
+    src = "daemon.src",
+    target_compatible_with = [
+        "//constraints:linux",
+    ],
+)

@@ -1,0 +1,4 @@
+LIBC=libSystem.B (macOS SDK 15.2)
+ARCH=arm64
+FORMAT=Mach-O
+PIN=sha256:9f4a8e1b_darwin_sdk_15

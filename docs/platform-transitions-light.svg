@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 486" width="1060" height="486" role="img" aria-label="Starlark platform transitions in Bazel comparing CLI --platforms loops that discard the analysis cache against single-build transitions: left shows 1:1 platform pinning (platform_pinned) setting //command_line_option:platforms so macOS and Linux-only targets build together with zero flags; right shows 1:N split transition (multi_platform_bundle) fanning out one //app:hello dependency into parallel ST-hashed linux_x86_64 and linux_arm64_musl outputs in one build graph.">
+  <defs>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace; }
+      .eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; fill: #656d76; }
+      .eyebrow-sm { font-size: 9.5px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; fill: #656d76; }
+      .sub { font-size: 10.5px; font-weight: 500; fill: #848d97; }
+      .code { font-size: 11.5px; font-weight: 600; fill: #1f2328; }
+      .code-sm { font-size: 10.5px; font-weight: 500; fill: #656d76; }
+      .body { font-size: 11.5px; font-weight: 400; fill: #656d76; }
+      .pill { font-size: 10px; font-weight: 700; }
+      .edge { font-size: 10px; font-weight: 600; }
+    </style>
+    <marker id="arr-blue-l" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0969da"/>
+    </marker>
+    <marker id="arr-green-l" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#1a7f37"/>
+    </marker>
+    <marker id="arr-muted-l" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#8c959f"/>
+    </marker>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="1059" height="485" rx="14" fill="#ffffff" stroke="#d0d7de"/>
+
+  <!-- ==================== TOP COMPARISON BANNER ==================== -->
+  <rect x="20" y="16" width="496" height="56" rx="10" fill="#fff1f0" stroke="#cf222e"/>
+  <rect x="34" y="28" width="106" height="20" rx="10" fill="#cf222e"/>
+  <text x="87" y="42" text-anchor="middle" class="sans pill" style="fill:#ffffff;">CLI FLAG LOOP</text>
+  <text x="152" y="38" class="mono code" style="fill:#a40e26;">--platforms=A  then  --platforms=B</text>
+  <text x="152" y="56" class="sans body" style="fill:#a40e26;">Each flag flip discards Skyframe's analysis cache.</text>
+
+  <rect x="544" y="16" width="496" height="56" rx="10" fill="#ecfdf3" stroke="#1a7f37"/>
+  <rect x="558" y="28" width="118" height="20" rx="10" fill="#1a7f37"/>
+  <text x="617" y="42" text-anchor="middle" class="sans pill" style="fill:#ffffff;">TRANSITIONS</text>
+  <text x="688" y="38" class="mono code" style="fill:#116329;">bazel build //release:all (zero flags)</text>
+  <text x="688" y="56" class="sans body" style="fill:#116329;">One graph · warm cache · isolated ST-&lt;hash&gt; dirs.</text>
+
+  <!-- ==================== PANEL HEADERS ==================== -->
+  <text x="268" y="98" text-anchor="middle" class="sans eyebrow">1. 1:1 Platform Pinning (platform_pinned)</text>
+  <text x="268" y="112" text-anchor="middle" class="sans sub">same pattern as bazel-lib platform_transition_filegroup &amp; oci_image</text>
+
+  <text x="792" y="98" text-anchor="middle" class="sans eyebrow">2. 1:N Split Transition (multi_platform_bundle)</text>
+  <text x="792" y="112" text-anchor="middle" class="sans sub">fan out ONE dependency across N platforms in parallel</text>
+
+  <!-- ==================== LEFT PANEL: 1:1 PINNING (x=20..516, w=496) ==================== -->
+  <rect x="20" y="124" width="496" height="342" rx="12" fill="#f6f8fa" stroke="#d0d7de"/>
+
+  <!-- Caller Target Card -->
+  <rect x="36" y="140" width="464" height="68" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+  <text x="48" y="158" class="sans eyebrow-sm">BUILD Target (Default macOS CLI Config)</text>
+  <text x="48" y="178" class="mono code">//release:linux_only_daemon_arm64</text>
+  <text x="48" y="196" class="mono code-sm">dep: //app:linux_only_daemon · platform: :linux_arm64_musl</text>
+
+  <!-- Transition Arrow Down -->
+  <line x1="82" y1="210" x2="82" y2="246" stroke="#0969da" stroke-width="1.9" marker-end="url(#arr-blue-l)"/>
+  <rect x="96" y="215" width="404" height="24" rx="6" fill="#f0f7ff" stroke="#0969da"/>
+  <text x="108" y="231" class="mono edge" style="fill:#0969da;">//command_line_option:platforms = [//platforms:linux_arm64_musl]</text>
+
+  <!-- Transitioned Target Card -->
+  <rect x="36" y="252" width="464" height="86" rx="8" fill="#ecfdf3" stroke="#1a7f37" stroke-width="1.5"/>
+  <rect x="48" y="264" width="112" height="18" rx="9" fill="#1a7f37"/>
+  <text x="104" y="277" text-anchor="middle" class="mono pill" style="fill:#ffffff;">ST-bce3e8bdda02</text>
+  <text x="170" y="277" class="mono code" style="fill:#116329;">//app:linux_only_daemon</text>
+  <text x="48" y="300" class="sans body" style="fill:#116329;">Evaluated with <tspan class="mono code-sm" style="fill:#116329;font-weight:700;">target = linux_arm64_musl</tspan> -&gt; satisfies <tspan class="mono code-sm" style="fill:#116329;">//constraints:linux</tspan> ✓</text>
+  <text x="48" y="321" class="mono code-sm" style="fill:#116329;">Output: bazel-bin/release/linux_only_daemon_arm64.out</text>
+
+  <!-- Bottom note card -->
+  <rect x="36" y="352" width="464" height="98" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+  <text x="48" y="372" class="sans eyebrow-sm">Why Teams Pin Platforms in BUILD Files</text>
+  <text x="48" y="393" class="sans body">• <tspan class="mono code-sm" style="fill:#1f2328;">//release:hello_macos_arm64</tspan> &amp; <tspan class="mono code-sm" style="fill:#1f2328;">//release:hello_linux_arm64</tspan> build together.</text>
+  <text x="48" y="413" class="sans body">• Linux-only containers/daemons build cleanly from macOS with zero flags.</text>
+  <text x="48" y="433" class="sans body">• No human has to remember which <tspan class="mono code-sm" style="fill:#1f2328;">--platforms</tspan> flag a target needs.</text>
+
+  <!-- ==================== RIGHT PANEL: 1:N SPLIT (x=544..1040, w=496) ==================== -->
+  <rect x="544" y="124" width="496" height="342" rx="12" fill="#f6f8fa" stroke="#d0d7de"/>
+
+  <!-- Bundle Target Card -->
+  <rect x="560" y="140" width="464" height="68" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+  <text x="572" y="158" class="sans eyebrow-sm">Single Multi-Platform Target</text>
+  <text x="572" y="178" class="mono code">//release:rbe_linux_multi_arch</text>
+  <text x="572" y="196" class="mono code-sm">dep: //app:hello · platforms: [linux_x86_64, linux_arm64_musl]</text>
+
+  <!-- Split Fan-out Paths -->
+  <path d="M 792 208 L 792 224 Q 792 232 782 232 L 684 232 Q 674 232 674 240 L 674 252" fill="none" stroke="#0969da" stroke-width="1.9" marker-end="url(#arr-blue-l)"/>
+  <path d="M 792 208 L 792 224 Q 792 232 802 232 L 900 232 Q 910 232 910 240 L 910 252" fill="none" stroke="#1a7f37" stroke-width="1.9" marker-end="url(#arr-green-l)"/>
+
+  <rect x="720" y="218" width="144" height="20" rx="10" fill="#eaeef2"/>
+  <text x="792" y="232" text-anchor="middle" class="mono pill" style="fill:#1f2328;">1:N split transition</text>
+
+  <!-- Branch 1: linux_x86_64 -->
+  <rect x="560" y="256" width="224" height="106" rx="8" fill="#f0f7ff" stroke="#0969da"/>
+  <rect x="572" y="268" width="94" height="18" rx="9" fill="#0969da"/>
+  <text x="619" y="281" text-anchor="middle" class="mono pill" style="fill:#ffffff;">linux_x86_64</text>
+  <text x="572" y="304" class="mono code" style="fill:#0969da;">//app:hello</text>
+  <text x="572" y="322" class="mono code-sm" style="fill:#0969da;">glibc-2.35 · x86_64</text>
+  <text x="572" y="346" class="mono" style="font-size:9.5px;fill:#0969da;">ST-5be17bb44133/.../hello.out</text>
+
+  <!-- Branch 2: linux_arm64_musl -->
+  <rect x="800" y="256" width="224" height="106" rx="8" fill="#ecfdf3" stroke="#1a7f37"/>
+  <rect x="812" y="268" width="118" height="18" rx="9" fill="#1a7f37"/>
+  <text x="871" y="281" text-anchor="middle" class="mono pill" style="fill:#ffffff;">linux_arm64_musl</text>
+  <text x="812" y="304" class="mono code" style="fill:#116329;">//app:hello</text>
+  <text x="812" y="322" class="mono code-sm" style="fill:#116329;">musl-1.2.5 · arm64</text>
+  <text x="812" y="346" class="mono" style="font-size:9.5px;fill:#116329;">ST-bce3e8bdda02/.../hello.out</text>
+
+  <!-- Merge arrows into Bundle Output -->
+  <path d="M 674 362 L 674 374 Q 674 382 684 382 L 782 382 Q 792 382 792 390 L 792 396" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+  <path d="M 910 362 L 910 374 Q 910 382 900 382 L 802 382 Q 792 382 792 390 L 792 396" fill="none" stroke="#8c959f" stroke-width="1.6" marker-end="url(#arr-muted-l)"/>
+
+  <!-- Merged Output Card -->
+  <rect x="560" y="400" width="464" height="50" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+  <text x="572" y="420" class="mono code">ctx.split_attr.dep -&gt; manifest + both .out artifacts</text>
+  <text x="572" y="438" class="mono code-sm">bazel cquery --transitions=full //release:local_multi_platform</text>
+</svg>

@@ -1,0 +1,18 @@
+# Auto-select sensible host and target defaults based on the laptop running Bazel.
+# This makes our self-contained //constraints + //platforms work out of the box
+# on both macOS and Linux with zero external downloads.
+common --enable_platform_specific_config
+
+build:macos --host_platform=//platforms:macos_arm64
+build:macos --platforms=//platforms:macos_arm64
+
+build:linux --host_platform=//platforms:linux_x86_64
+build:linux --platforms=//platforms:linux_x86_64
+
+# Convenience config: simulate an RBE Linux x86_64 execution farm from any host!
+# Usage: bazel build //app:hello --config=rbe_sim --platforms=//platforms:linux_arm64_musl
+build:rbe_sim --extra_execution_platforms=//platforms:linux_x86_64
+
+# Convenience config: show verbose toolchain matching decisions.
+# Usage: bazel build //app:hello --config=debug_tc --platforms=//platforms:linux_arm64_musl
+build:debug_tc --toolchain_resolution_debug=//toolchains:compiler_type

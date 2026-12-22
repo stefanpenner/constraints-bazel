@@ -1,0 +1,4 @@
+LIBC=musl-1.2.5 (static)
+ARCH=arm64
+FORMAT=ELF64
+PIN=sha256:7e1c3b55_musl_1_2_5

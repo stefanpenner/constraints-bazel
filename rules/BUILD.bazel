@@ -1,0 +1,1 @@
+# Empty BUILD file so //rules:defs.bzl is a valid Bazel package.
