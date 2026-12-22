@@ -60,8 +60,8 @@ toy_app(
 
 # Bazel 9 runs tests on an execution platform matching the target platform
 # (@bazel_tools//tools/test:default_test_toolchain_type).
-# On a uniform x86_64 RBE farm, compiling linux_arm64 succeeds, while testing
-# linux_arm64 requires a matching linux_arm64 execution platform.
+# On a uniform x86_64 RBE farm, compiling linux_arm64_musl succeeds, while
+# testing linux_arm64_musl requires a matching linux_arm64_musl execution platform.
 toy_test(
     name = "hello_test",
     artifact = ":hello",

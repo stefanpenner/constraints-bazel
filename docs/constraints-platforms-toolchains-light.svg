@@ -127,7 +127,7 @@
   <rect x="628" y="194" width="396" height="52" rx="8" fill="#fff8c5" stroke="#9a6700" stroke-width="1.1"/>
   <circle cx="644" cy="211" r="4" fill="#9a6700"/>
   <text x="658" y="215" class="mono code" style="fill:#7d4e00;">#2 mac_arm64_to_linux_arm64_tc</text>
-  <text x="658" y="235" class="mono small" style="fill:#7d4e00;">target ✓ · exec: @host (rank #2, loses to #1)</text>
+  <text x="658" y="235" class="mono small" style="fill:#7d4e00;">target ✓ · exec: @host (2nd exec platform)</text>
   <rect x="936" y="200" width="76" height="20" rx="6" fill="#ffffff" stroke="#9a6700" stroke-width="0.9"/>
   <text x="974" y="214" text-anchor="middle" class="mono pill" style="fill:#9a6700;">FALLBACK</text>
 
@@ -143,7 +143,7 @@
   <rect x="628" y="314" width="396" height="68" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.6"/>
   <circle cx="644" cy="340" r="4.5" fill="#1a7f37"/>
   <text x="658" y="336" class="mono code" style="fill:#1a7f37;">#4 linux_x86_to_linux_arm64_tc</text>
-  <text x="658" y="356" class="mono small" style="fill:#1a7f37;">target ✓ · exec: linux/x86_64 (rank #1) ✓</text>
+  <text x="658" y="356" class="mono small" style="fill:#1a7f37;">target ✓ · exec: linux/x86_64 (1st exec) ✓</text>
   <text x="658" y="374" class="mono small" style="fill:#1a7f37;">-> ToolchainInfo(compiler + musl_1_2)</text>
   <rect x="936" y="325" width="76" height="22" rx="6" fill="#1a7f37"/>
   <text x="974" y="340" text-anchor="middle" class="mono pill" style="fill:#ffffff;">SELECTED</text>

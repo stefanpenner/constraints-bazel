@@ -38,7 +38,7 @@ Bazel separates *what a machine is* from *which compiler a rule runs*.
 | **Toolchains** | [`toolchains/BUILD.bazel`](toolchains/BUILD.bazel) | Binds a concrete compiler to an abstract `toolchain_type` with `exec` and `target` constraints. |
 
 > [!IMPORTANT]
-> **Host**, **exec**, and **target** are not kinds of platforms. They are roles assigned to platforms by flags (`--host_platform`, `--extra_execution_platforms`, `--platforms`), with `--host_platform` defaulting to `@platforms//host`. One `platform()` can play any role.
+> **Host**, **exec**, and **target** are not kinds of platforms. They are roles assigned to platforms by flags or `MODULE.bazel` (`--host_platform`, `--extra_execution_platforms` / `register_execution_platforms`, `--platforms`), with `--host_platform` defaulting to `@platforms//host`. One `platform()` can play any role.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/constraints-platforms-toolchains-dark.svg">

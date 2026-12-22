@@ -164,7 +164,7 @@
   <rect x="848" y="248" width="192" height="164" rx="12" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.6"/>
   <circle cx="872" cy="274" r="11" fill="#1a7f37"/>
   <path d="M867 274.5 L870.5 278 L877.5 270.5" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="890" y="279" class="mono title" style="fill:#1a7f37;">linux_arm64</text>
+  <text x="890" y="279" class="mono title" style="font-size:12.5px;fill:#1a7f37;">linux_arm64_musl</text>
 
   <rect x="860" y="298" width="168" height="58" rx="8" fill="#ffffff" stroke="#1a7f37"/>
   <text x="872" y="320" class="mono code" style="fill:#1a7f37;">✓ hello.out</text>
