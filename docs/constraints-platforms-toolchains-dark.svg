@@ -119,23 +119,23 @@
   <rect x="628" y="134" width="396" height="52" rx="8" fill="#0d1117" stroke="#30363d"/>
   <circle cx="644" cy="151" r="4" fill="#f85149"/>
   <text x="658" y="155" class="mono code">#1 mac_arm64_to_mac_arm64_tc</text>
-  <text x="658" y="175" class="mono small">exec: mac/arm64 ✗ · target: mac/arm64 ✗</text>
+  <text x="658" y="175" class="mono small">target: mac/arm64 ✗ (rejected before exec check)</text>
   <rect x="948" y="140" width="64" height="20" rx="6" fill="#311216" stroke="#f85149" stroke-width="0.9"/>
   <text x="980" y="154" text-anchor="middle" class="mono pill" style="fill:#ffa198;">REJECT</text>
 
   <!-- Candidate 2 -->
-  <rect x="628" y="194" width="396" height="52" rx="8" fill="#0d1117" stroke="#30363d"/>
-  <circle cx="644" cy="211" r="4" fill="#f85149"/>
-  <text x="658" y="215" class="mono code">#2 mac_arm64_to_linux_arm64_tc</text>
-  <text x="658" y="235" class="mono small">exec: mac/arm64 ✗ · target: linux/arm64 ✓</text>
-  <rect x="948" y="200" width="64" height="20" rx="6" fill="#311216" stroke="#f85149" stroke-width="0.9"/>
-  <text x="980" y="214" text-anchor="middle" class="mono pill" style="fill:#ffa198;">REJECT</text>
+  <rect x="628" y="194" width="396" height="52" rx="8" fill="#2b2108" stroke="#d29922" stroke-width="1.1"/>
+  <circle cx="644" cy="211" r="4" fill="#d29922"/>
+  <text x="658" y="215" class="mono code" style="fill:#f2cc60;">#2 mac_arm64_to_linux_arm64_tc</text>
+  <text x="658" y="235" class="mono small" style="fill:#f8e3a1;">target ✓ · exec: @host (rank #2, loses to #1)</text>
+  <rect x="936" y="200" width="76" height="20" rx="6" fill="#0d1117" stroke="#d29922" stroke-width="0.9"/>
+  <text x="974" y="214" text-anchor="middle" class="mono pill" style="fill:#f2cc60;">FALLBACK</text>
 
   <!-- Candidate 3 -->
   <rect x="628" y="254" width="396" height="52" rx="8" fill="#0d1117" stroke="#30363d"/>
   <circle cx="644" cy="271" r="4" fill="#f85149"/>
   <text x="658" y="275" class="mono code">#3 linux_x86_to_linux_x86_tc</text>
-  <text x="658" y="295" class="mono small">exec: linux/x86_64 ✓ · target: linux/x86_64 ✗</text>
+  <text x="658" y="295" class="mono small">target: linux/x86_64 ✗ (rejected before exec check)</text>
   <rect x="948" y="260" width="64" height="20" rx="6" fill="#311216" stroke="#f85149" stroke-width="0.9"/>
   <text x="980" y="274" text-anchor="middle" class="mono pill" style="fill:#ffa198;">REJECT</text>
 
@@ -143,7 +143,7 @@
   <rect x="628" y="314" width="396" height="68" rx="8" fill="#12261e" stroke="#2ea043" stroke-width="1.6"/>
   <circle cx="644" cy="340" r="4.5" fill="#3fb950"/>
   <text x="658" y="336" class="mono code" style="fill:#7ee787;">#4 linux_x86_to_linux_arm64_tc</text>
-  <text x="658" y="356" class="mono small" style="fill:#aff5b4;">exec: linux/x86_64 ✓ · target: linux/arm64 ✓</text>
+  <text x="658" y="356" class="mono small" style="fill:#aff5b4;">target ✓ · exec: linux/x86_64 (rank #1) ✓</text>
   <text x="658" y="374" class="mono small" style="fill:#aff5b4;">-> ToolchainInfo(compiler + musl_1_2)</text>
   <rect x="936" y="325" width="76" height="22" rx="6" fill="#2ea043"/>
   <text x="974" y="340" text-anchor="middle" class="mono pill" style="fill:#ffffff;">SELECTED</text>

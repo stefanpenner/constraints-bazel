@@ -38,12 +38,12 @@ Bazel separates *what a machine is* from *which compiler a rule runs*.
 | **Toolchains** | [`toolchains/BUILD.bazel`](toolchains/BUILD.bazel) | Binds a concrete compiler to an abstract `toolchain_type` with `exec` and `target` constraints. |
 
 > [!IMPORTANT]
-> **Host**, **exec**, and **target** are not kinds of platforms. They are roles assigned to platforms by flags (`@platforms//host`, `--extra_execution_platforms`, `--platforms`). One `platform()` can play any role.
+> **Host**, **exec**, and **target** are not kinds of platforms. They are roles assigned to platforms by flags (`--host_platform`, `--extra_execution_platforms`, `--platforms`), with `--host_platform` defaulting to `@platforms//host`. One `platform()` can play any role.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/constraints-platforms-toolchains-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="docs/constraints-platforms-toolchains-light.svg">
-  <img alt="Bazel resolution flow from constraints to platforms to toolchains: canonical @platforms//os and @platforms//cpu plus custom //constraints:libc group into named platforms (@platforms//host, linux_x86_64, linux_arm64_musl); when a rule requests toolchain_type compiler_type, Bazel scans explicit register_toolchains entries in order and selects the first toolchain matching both exec and target." src="docs/constraints-platforms-toolchains-light.svg" width="1060">
+  <img alt="Bazel resolution flow from constraints to platforms to toolchains: canonical @platforms//os and @platforms//cpu plus custom //constraints:libc group into named platforms (@platforms//host, linux_x86_64, linux_arm64_musl); for each execution platform, Bazel picks the first matching toolchain, then selects the highest-priority execution platform (linux_x86_64 over @platforms//host fallback)." src="docs/constraints-platforms-toolchains-light.svg" width="1060">
 </picture>
 
 Bazel ranks two ordered lists: **execution platforms** (`--extra_execution_platforms`, `register_execution_platforms`, `@platforms//host` last) and **toolchains** (`--extra_toolchains`, explicit `register_toolchains(...)` in [`MODULE.bazel`](MODULE.bazel)). For each execution platform, Bazel picks the first matching toolchain, then selects the highest-priority execution platform that satisfies every required toolchain.
@@ -91,12 +91,12 @@ bazel cquery --transitions=full //app:signed_hello --config=rbe_sim --platforms=
 
 ## 3. Pinned sysroots and strict environments
 
-Pinning a compiler binary is not enough for hermetic builds. Compilers also read target OS headers (`stdio.h`) and `libc` from disk, and actions inherit host shell variables unless stripped.
+Pinning a compiler binary is not enough for hermetic builds. Compilers also read target OS headers (`stdio.h`) and `libc` from disk, and unpinned `--action_env=VAR` flags can leak host shell variables into cache keys.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/pinned-sysroot-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="docs/pinned-sysroot-light.svg">
-  <img alt="Pinned sysroot comparison: left shows unpinned build (--//sysroots:hermetic=false) leaking host /usr/include and libc causing cross-compile failure, worker ABI drift, and unhashed cache keys; right shows pinned sysroot (--//sysroots:hermetic=true) passing versioned musl_1_2 headers as a depset from ToolchainInfo with strict_action_env." src="docs/pinned-sysroot-light.svg" width="1060">
+  <img alt="Pinned sysroot comparison: left shows unpinned build (--//sysroots:hermetic=false) leaking host /usr/include and libc causing cross-compile failure, worker ABI drift, and unhashed cache keys; right shows pinned sysroot (--//sysroots:hermetic=true) passing versioned musl_1_2 headers as a depset from ToolchainInfo with an empty default action environment." src="docs/pinned-sysroot-light.svg" width="1060">
 </picture>
 
 Three details in [`sysroots/BUILD.bazel`](sysroots/BUILD.bazel) and [`toolchains/defs.bzl`](toolchains/defs.bzl) keep actions hermetic:
