@@ -36,13 +36,13 @@
 
   <rect x="558" y="16" width="482" height="106" rx="12" fill="#f6f8fa" stroke="#d0d7de"/>
   <text x="572" y="34" class="sans eyebrow-sm" style="fill:#1a7f37;">With Starlark Transitions</text>
+  <text x="1026" y="34" text-anchor="end" class="mono small" style="fill:#1a7f37;">warm cache · 1 graph</text>
   <rect x="568" y="42" width="462" height="70" rx="8" fill="#ffffff" stroke="#d8dee4"/>
   <rect x="574" y="48" width="450" height="26" rx="6" fill="#dafbe1"/>
   <text x="582" y="65" class="mono code" style="fill:#1a7f37;">$ bazel build //release:all</text>
-  <text x="1016" y="65" text-anchor="end" class="mono small" style="fill:#1a7f37;"># warm cache · 0 flags</text>
+  <text x="1016" y="65" text-anchor="end" class="mono small" style="fill:#1a7f37;"># 0 flags</text>
   <rect x="574" y="80" width="450" height="26" rx="6" fill="#ddf4ff"/>
-  <text x="582" y="97" class="mono code" style="fill:#0969da;">$ bazel build //release:rbe_linux_multi_arch</text>
-  <text x="1016" y="97" text-anchor="end" class="mono small" style="fill:#0969da;"># 1:N split</text>
+  <text x="582" y="97" class="mono code" style="fill:#0969da;">$ bazel build //release:rbe_linux_multi_arch --config=rbe_sim</text>
 
   <!-- ==================== PANEL HEADERS ==================== -->
   <text x="261" y="148" text-anchor="middle" class="sans eyebrow">1. 1:1 Pinning (platform_pinned)</text>
