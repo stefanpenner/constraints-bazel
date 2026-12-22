@@ -1,116 +1,123 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 516" width="1060" height="516" role="img" aria-label="Comparison of unpinned host builds and pinned sysroots: unpinned builds read /usr/include and host libc from the exec machine causing ABI mismatches and cache drift; pinned sysroots attach versioned headers and libraries to ToolchainInfo as explicit Bazel action inputs via --sysroot.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 444" width="1060" height="444" role="img" aria-label="Pinned sysroot comparison: left shows unpinned build (--//sysroots:hermetic=false) leaking host /usr/include and libc causing cross-compile failure, worker ABI drift, and unhashed cache keys; right shows pinned sysroot (--//sysroots:hermetic=true) passing versioned musl_1_2 headers from ToolchainInfo as explicit Bazel action inputs.">
   <defs>
     <style>
       .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
-      .mono { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace; }
-      .eyebrow { font-size: 12.5px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; }
-      .eyebrow-sm { font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
-      .sub { font-size: 11.5px; font-weight: 500; fill: #9da7b3; }
-      .code { font-size: 13px; font-weight: 600; fill: #f0f6fc; }
-      .code-sm { font-size: 11.5px; font-weight: 500; fill: #c9d1d9; }
-      .body { font-size: 12.5px; font-weight: 400; fill: #c9d1d9; }
-      .pill { font-size: 11px; font-weight: 700; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      .eyebrow { font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; fill: #9da7b3; }
+      .eyebrow-sm { font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+      .title { font-size: 13.5px; font-weight: 700; fill: #f0f6fc; }
+      .code { font-size: 12px; font-weight: 600; fill: #f0f6fc; }
+      .small { font-size: 11px; font-weight: 500; fill: #9da7b3; }
+      .pill { font-size: 10.5px; font-weight: 700; }
     </style>
-    <marker id="arr-red-d" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <marker id="arr-red-d" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
       <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#f85149"/>
     </marker>
-    <marker id="arr-green-d" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <marker id="arr-green-d" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
       <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#3fb950"/>
+    </marker>
+    <marker id="arr-blue-d" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#58a6ff"/>
     </marker>
   </defs>
 
-  <rect x="0.5" y="0.5" width="1059" height="515" rx="14" fill="#0d1117" stroke="#30363d"/>
+  <rect width="1060" height="444" rx="14" fill="#0d1117"/>
 
-  <!-- ==================== HEADERS ==================== -->
-  <text x="268" y="32" text-anchor="middle" class="sans eyebrow" style="fill:#ff7b72;">Unpinned Build · Host Leakage</text>
-  <text x="268" y="49" text-anchor="middle" class="sans sub">--//sysroots:hermetic=false · reads exec OS files</text>
+  <!-- ==================== TOP COMMAND DIFF ==================== -->
+  <rect x="20" y="16" width="484" height="60" rx="10" fill="#161b22" stroke="#30363d"/>
+  <rect x="30" y="28" width="464" height="36" rx="7" fill="#311216" stroke="#f85149" stroke-width="0.9"/>
+  <text x="44" y="50" class="mono code" style="fill:#ffa198;">$ bazel build //app:hello --//sysroots:hermetic=false</text>
 
-  <text x="792" y="32" text-anchor="middle" class="sans eyebrow" style="fill:#7ee787;">Pinned Sysroot · Hermetic Toolchain</text>
-  <text x="792" y="49" text-anchor="middle" class="sans sub">--//sysroots:hermetic=true · explicit Bazel action inputs</text>
+  <line x1="510" y1="46" x2="546" y2="46" stroke="#58a6ff" stroke-width="2" marker-end="url(#arr-blue-d)"/>
 
-  <!-- ==================== LEFT PANEL: UNPINNED (x=20..516, w=496) ==================== -->
-  <rect x="20" y="64" width="496" height="432" rx="12" fill="#2d1317" stroke="#f85149" stroke-width="1.5"/>
+  <rect x="556" y="16" width="484" height="60" rx="10" fill="#161b22" stroke="#30363d"/>
+  <rect x="566" y="28" width="464" height="36" rx="7" fill="#12261e" stroke="#2ea043" stroke-width="0.9"/>
+  <text x="580" y="50" class="mono code" style="fill:#7ee787;">$ bazel build //app:hello --//sysroots:hermetic=true</text>
 
-  <!-- Action Sandbox -->
-  <rect x="36" y="80" width="248" height="184" rx="10" fill="#0d1117" stroke="#6e7681" stroke-dasharray="5 4"/>
-  <text x="48" y="102" class="sans eyebrow-sm" style="fill:#b1bac4;">Action Sandbox (Unsealed)</text>
-  <text x="48" y="126" class="mono code">compiler (clang / toy_cc)</text>
-  <rect x="48" y="140" width="224" height="30" rx="6" fill="#21262d"/>
-  <text x="58" y="160" class="mono code-sm" style="fill:#f0f6fc;">inputs: [main.src, banner.h]</text>
-  <rect x="48" y="180" width="224" height="30" rx="6" fill="#2d1317" stroke="#f85149"/>
-  <text x="58" y="200" class="mono code-sm" style="fill:#ffa198;font-weight:600;">No --sysroot flag</text>
-  <text x="48" y="236" class="sans sub" style="fill:#ffa198;">Cache key omits host headers</text>
+  <!-- ==================== ZONE HEADERS ==================== -->
+  <text x="262" y="102" text-anchor="middle" class="sans eyebrow" style="fill:#ff7b72;">Unpinned · Host Leakage</text>
+  <text x="798" y="102" text-anchor="middle" class="sans eyebrow" style="fill:#7ee787;">Pinned Sysroot · Hermetic</text>
+
+  <!-- ==================== LEFT PANEL: UNPINNED (x=20..504, y=116..426) ==================== -->
+  <rect x="20" y="116" width="484" height="310" rx="14" fill="#161b22" stroke="#30363d"/>
+
+  <!-- Unsealed Sandbox -->
+  <rect x="36" y="132" width="234" height="148" rx="10" fill="#0d1117" stroke="#f85149" stroke-dasharray="5 4" stroke-width="1.3"/>
+  <text x="48" y="154" class="sans eyebrow-sm" style="fill:#ff7b72;">Sandbox · Unsealed</text>
+  <text x="48" y="178" class="mono code">clang / toy_cc</text>
+
+  <rect x="48" y="192" width="210" height="28" rx="6" fill="#21262d"/>
+  <text x="58" y="210" class="mono small" style="fill:#c9d1d9;">inputs: main.src, banner.h</text>
+
+  <rect x="48" y="228" width="210" height="28" rx="6" fill="#311216" stroke="#f85149" stroke-width="0.9"/>
+  <text x="58" y="246" class="mono pill" style="fill:#ffa198;">✗ no --sysroot flag</text>
 
   <!-- Leak Arrow -->
-  <path d="M 286 172 L 326 172" fill="none" stroke="#f85149" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arr-red-d)"/>
-  <text x="306" y="159" text-anchor="middle" class="sans pill" style="fill:#ffa198;">LEAK</text>
+  <line x1="272" y1="206" x2="318" y2="206" stroke="#f85149" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arr-red-d)"/>
+  <text x="295" y="195" text-anchor="middle" class="mono pill" style="fill:#ffa198;">LEAK</text>
 
-  <!-- Host OS Box -->
-  <rect x="330" y="80" width="170" height="184" rx="10" fill="#291e08" stroke="#d29922" stroke-width="1.5"/>
-  <text x="342" y="102" class="sans eyebrow-sm" style="fill:#f2cc60;">Exec Machine OS</text>
-  <text x="342" y="130" class="mono code-sm" style="fill:#f8e3a1;">/usr/include/*.h</text>
-  <text x="342" y="154" class="mono code-sm" style="fill:#f8e3a1;">/usr/lib/libc.so</text>
-  <text x="342" y="178" class="mono code-sm" style="fill:#f8e3a1;">Xcode.app/SDKs</text>
-  <rect x="342" y="198" width="146" height="50" rx="6" fill="#0d1117" stroke="#d29922"/>
-  <text x="352" y="218" class="sans sub" style="fill:#f8e3a1;">Differs per laptop</text>
-  <text x="352" y="236" class="sans sub" style="fill:#f8e3a1;">and CI OS image</text>
+  <!-- Exec Machine OS -->
+  <rect x="322" y="132" width="166" height="148" rx="10" fill="#2b2108" stroke="#d29922" stroke-width="1.3"/>
+  <text x="334" y="154" class="sans eyebrow-sm" style="fill:#f2cc60;">Exec Machine OS</text>
+  <text x="334" y="182" class="mono code" style="fill:#f8e3a1;">/usr/include</text>
+  <text x="334" y="206" class="mono code" style="fill:#f8e3a1;">/usr/lib/libc</text>
+  <text x="334" y="230" class="mono code" style="fill:#f8e3a1;">Xcode SDKs</text>
+  <rect x="334" y="246" width="142" height="22" rx="5" fill="#0d1117" stroke="#d29922" stroke-width="0.8"/>
+  <text x="405" y="261" text-anchor="middle" class="mono pill" style="fill:#f2cc60;">untracked by Bazel</text>
 
-  <!-- Failure Modes -->
-  <rect x="36" y="280" width="464" height="200" rx="10" fill="#0d1117" stroke="#f85149"/>
-  <text x="50" y="304" class="sans eyebrow-sm" style="fill:#ff7b72;">Failure Modes</text>
+  <!-- 3 Compact Status Rows (y=294..410) -->
+  <rect x="36" y="294" width="452" height="32" rx="7" fill="#0d1117" stroke="#30363d"/>
+  <circle cx="52" cy="310" r="3.8" fill="#f85149"/>
+  <text x="66" y="314" class="sans code" style="fill:#ff7b72;">Cross-compile</text>
+  <text x="476" y="314" text-anchor="end" class="mono small" style="fill:#c9d1d9;">macOS headers != Linux ABI</text>
 
-  <rect x="50" y="318" width="436" height="44" rx="6" fill="#2d1317"/>
-  <text x="62" y="336" class="sans code" style="fill:#ff7b72;">1. Cross-compilation fails</text>
-  <text x="62" y="354" class="sans body" style="fill:#ffa198;">macOS headers do not match Linux ARM64 structs or syscalls.</text>
+  <rect x="36" y="334" width="452" height="32" rx="7" fill="#0d1117" stroke="#30363d"/>
+  <circle cx="52" cy="350" r="3.8" fill="#f85149"/>
+  <text x="66" y="354" class="sans code" style="fill:#ff7b72;">Worker drift</text>
+  <text x="476" y="354" text-anchor="end" class="mono small" style="fill:#c9d1d9;">Ubuntu 24 glibc != 22 prod</text>
 
-  <rect x="50" y="370" width="436" height="44" rx="6" fill="#2d1317"/>
-  <text x="62" y="388" class="sans code" style="fill:#ff7b72;">2. ABI drift across workers</text>
-  <text x="62" y="406" class="sans body" style="fill:#ffa198;">Ubuntu 24.04 links GLIBC_2.39 symbols missing on Ubuntu 22.04.</text>
+  <rect x="36" y="374" width="452" height="32" rx="7" fill="#0d1117" stroke="#30363d"/>
+  <circle cx="52" cy="390" r="3.8" fill="#f85149"/>
+  <text x="66" y="394" class="sans code" style="fill:#ff7b72;">Remote cache</text>
+  <text x="476" y="394" text-anchor="end" class="mono small" style="fill:#c9d1d9;">host headers omitted from digest</text>
 
-  <rect x="50" y="422" width="436" height="44" rx="6" fill="#2d1317"/>
-  <text x="62" y="440" class="sans code" style="fill:#ff7b72;">3. Cache drift</text>
-  <text x="62" y="458" class="sans body" style="fill:#ffa198;">Identical action digests emit different binaries on different hosts.</text>
+  <!-- ==================== RIGHT PANEL: PINNED (x=556..1040, y=116..426) ==================== -->
+  <rect x="556" y="116" width="484" height="310" rx="14" fill="#131922" stroke="#30363d"/>
 
-  <!-- ==================== RIGHT PANEL: PINNED (x=544..1040, w=496) ==================== -->
-  <rect x="544" y="64" width="496" height="432" rx="12" fill="#0f291a" stroke="#3fb950" stroke-width="1.5"/>
+  <!-- Sealed Sandbox -->
+  <rect x="572" y="132" width="452" height="148" rx="10" fill="#0d1117" stroke="#2ea043" stroke-width="1.6"/>
+  <text x="586" y="154" class="sans eyebrow-sm" style="fill:#7ee787;">Sandbox · Sealed</text>
+  <text x="1010" y="154" text-anchor="end" class="mono small" style="fill:#7ee787;">0 host OS reads</text>
+  <text x="586" y="176" class="mono code">clang --sysroot=sysroots/musl_1_2</text>
 
-  <!-- Sealed Action Sandbox -->
-  <rect x="560" y="80" width="464" height="184" rx="10" fill="#0d1117" stroke="#3fb950" stroke-width="1.6"/>
-  <text x="574" y="102" class="sans eyebrow-sm" style="fill:#7ee787;">Hermetic Action Sandbox (Sealed)</text>
-  <text x="574" y="126" class="mono code">compiler --sysroot=sysroots/musl_1_2</text>
+  <!-- Action Inputs Box -->
+  <rect x="586" y="190" width="194" height="76" rx="8" fill="#0c2d6b" stroke="#388bfd" stroke-width="1.1"/>
+  <text x="598" y="210" class="sans eyebrow-sm" style="fill:#79c0ff;">Action Inputs</text>
+  <text x="598" y="232" class="mono small" style="fill:#a5d6ff;">main.src · banner.h</text>
+  <text x="598" y="252" class="mono small" style="font-weight:700;fill:#a5d6ff;">+ tc.sysroot_files</text>
 
-  <!-- Explicit Inputs Box -->
-  <rect x="574" y="140" width="206" height="90" rx="8" fill="#0e223d" stroke="#58a6ff"/>
-  <text x="586" y="160" class="sans eyebrow-sm" style="fill:#79c0ff;">Explicit Action Inputs</text>
-  <text x="586" y="182" class="mono code-sm" style="fill:#a5d6ff;">• main.src + banner.h</text>
-  <text x="586" y="202" class="mono code-sm" style="fill:#a5d6ff;">• tc.sysroot_files</text>
-  <text x="586" y="220" class="sans sub" style="fill:#79c0ff;">hashed into cache key</text>
+  <!-- Green Arrow -->
+  <line x1="820" y1="228" x2="786" y2="228" stroke="#3fb950" stroke-width="2" marker-end="url(#arr-green-d)"/>
 
-  <!-- Arrow -->
-  <path d="M 816 185 L 786 185" fill="none" stroke="#3fb950" stroke-width="2" marker-end="url(#arr-green-d)"/>
+  <!-- Pinned ToolchainInfo Sysroot -->
+  <rect x="824" y="190" width="186" height="76" rx="8" fill="#12261e" stroke="#2ea043" stroke-width="1.1"/>
+  <text x="836" y="210" class="sans eyebrow-sm" style="fill:#7ee787;">ToolchainInfo</text>
+  <text x="836" y="232" class="mono code" style="fill:#aff5b4;">//sysroots:musl_1_2</text>
+  <text x="836" y="252" class="mono small" style="fill:#7ee787;">sha256:7e1c3b55</text>
 
-  <!-- Pinned Sysroot Tarball Card -->
-  <rect x="820" y="140" width="190" height="90" rx="8" fill="#0f291a" stroke="#3fb950"/>
-  <text x="832" y="160" class="sans eyebrow-sm" style="fill:#7ee787;">ToolchainInfo</text>
-  <text x="832" y="180" class="mono code-sm" style="fill:#aff5b4;font-weight:600;">//sysroots:musl_1_2</text>
-  <text x="832" y="198" class="mono code-sm" style="fill:#aff5b4;">sys_abi.h · libc</text>
-  <text x="832" y="218" class="mono code-sm" style="fill:#7ee787;font-weight:700;">sha256:7e1c3b55</text>
+  <!-- 3 Compact Status Rows (y=294..410) -->
+  <rect x="572" y="294" width="452" height="32" rx="7" fill="#0d1117" stroke="#30363d"/>
+  <circle cx="588" cy="310" r="3.8" fill="#3fb950"/>
+  <text x="602" y="314" class="sans code" style="fill:#7ee787;">Cross-compile</text>
+  <text x="1012" y="314" text-anchor="end" class="mono small" style="fill:#c9d1d9;">same headers on macOS &amp; Linux</text>
 
-  <text x="574" y="250" class="sans sub" style="fill:#aff5b4;">No access to host /usr/include or OS libraries</text>
+  <rect x="572" y="334" width="452" height="32" rx="7" fill="#0d1117" stroke="#30363d"/>
+  <circle cx="588" cy="350" r="3.8" fill="#3fb950"/>
+  <text x="602" y="354" class="sans code" style="fill:#7ee787;">Cache digest</text>
+  <text x="1012" y="354" text-anchor="end" class="mono small" style="fill:#c9d1d9;">all sysroot files hashed</text>
 
-  <!-- Guarantees -->
-  <rect x="560" y="280" width="464" height="200" rx="10" fill="#0d1117" stroke="#3fb950"/>
-  <text x="574" y="304" class="sans eyebrow-sm" style="fill:#7ee787;">Guarantees</text>
-
-  <rect x="574" y="318" width="436" height="44" rx="6" fill="#0f291a"/>
-  <text x="586" y="336" class="sans code" style="fill:#7ee787;">1. Cross-compilation from any OS</text>
-  <text x="586" y="354" class="sans body" style="fill:#aff5b4;">macOS and Linux workers read identical musl 1.2.5 headers.</text>
-
-  <rect x="574" y="370" width="436" height="44" rx="6" fill="#0f291a"/>
-  <text x="586" y="388" class="sans code" style="fill:#7ee787;">2. Exact cache keys</text>
-  <text x="586" y="406" class="sans body" style="fill:#aff5b4;">Bazel hashes every file in sysroot_files into the action digest.</text>
-
-  <rect x="574" y="422" width="436" height="44" rx="6" fill="#0f291a"/>
-  <text x="586" y="440" class="sans code" style="fill:#7ee787;">3. Atomic SDK updates</text>
-  <text x="586" y="458" class="sans body" style="fill:#aff5b4;">Change one http_archive sha256 to update the entire repository.</text>
+  <rect x="572" y="374" width="452" height="32" rx="7" fill="#0d1117" stroke="#30363d"/>
+  <circle cx="588" cy="390" r="3.8" fill="#3fb950"/>
+  <text x="602" y="394" class="sans code" style="fill:#7ee787;">SDK updates</text>
+  <text x="1012" y="394" text-anchor="end" class="mono small" style="fill:#c9d1d9;">change 1 sha256 · atomic</text>
 </svg>
