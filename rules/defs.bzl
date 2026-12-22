@@ -1,9 +1,9 @@
 """Idiomatic Bazel 9 rules demonstrating:
   - Abstract toolchain_type lookup
-  - cfg = "exec" transition for build-time tools
-  - depset sysroot inputs with use_default_shell_env = False
+  - cfg = "exec" and cfg = config.exec("signer") transitions
+  - depset sysroot inputs with empty default action environment
   - exec_groups (multiple execution platforms inside one rule)
-  - test = True rule for target-level exec_compatible_with routing
+  - test = True rule for Bazel 9 default_test_toolchain_type routing
 """
 
 TOOLCHAIN_TYPE = "//toolchains:compiler_type"
@@ -32,7 +32,6 @@ def _toy_codegen_binary_impl(ctx):
         arguments = [args],
         inputs = depset(direct = [ctx.file.src], transitive = transitive_inputs),
         outputs = [out],
-        use_default_shell_env = False,
         mnemonic = "ToyCompileCodegen",
         progress_message = "Compiling exec codegen %s with %s" % (ctx.label, tc.toolchain_name),
     )
@@ -51,13 +50,12 @@ toy_codegen_binary = rule(
 def _compile_app_actions(ctx, out):
     tc = ctx.toolchains[TOOLCHAIN_TYPE]
 
-    # Action 1: Run codegen on the default exec platform.
+    # Action 1: Run codegen on the default exec platform (empty env by default).
     banner = ctx.actions.declare_file(ctx.label.name + "_banner.h")
     ctx.actions.run(
         executable = ctx.executable.codegen,
         arguments = [banner.path],
         outputs = [banner],
-        use_default_shell_env = False,
         mnemonic = "ToyRunCodegen",
         progress_message = "Running exec codegen for %s" % ctx.label,
     )
@@ -85,7 +83,6 @@ def _compile_app_actions(ctx, out):
         arguments = [args],
         inputs = depset(direct = [ctx.file.src, banner], transitive = transitive_inputs),
         outputs = [out],
-        use_default_shell_env = False,
         mnemonic = "ToyCompileApp",
         progress_message = "Compiling target %s with %s" % (ctx.label, tc.toolchain_name),
     )
@@ -123,7 +120,6 @@ def _toy_signed_app_impl(ctx):
         inputs = depset([unsigned]),
         outputs = [signed],
         exec_group = "signer",
-        use_default_shell_env = False,
         mnemonic = "ToySignApp",
         progress_message = "Signing %s on macOS exec_group" % ctx.label,
     )
@@ -144,7 +140,7 @@ toy_signed_app = rule(
         "_signer": attr.label(
             default = "//toolchains:signer.sh",
             executable = True,
-            cfg = "exec",
+            cfg = config.exec("signer"),
             allow_single_file = True,
         ),
     },

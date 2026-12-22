@@ -6,8 +6,9 @@ module(
 bazel_dep(name = "platforms", version = "1.0.0")
 bazel_dep(name = "bazel_skylib", version = "1.8.2")
 
-# Register toolchains explicitly in priority order (first match wins).
-# Avoid register_toolchains("//toolchains:all"), which expands alphabetically.
+# Register toolchains explicitly in priority order.
+# For each execution platform, Bazel picks the first matching toolchain, then
+# selects the highest-priority execution platform that satisfies all toolchains.
 register_toolchains(
     "//toolchains:mac_arm64_to_mac_arm64_tc",
     "//toolchains:mac_arm64_to_linux_arm64_tc",

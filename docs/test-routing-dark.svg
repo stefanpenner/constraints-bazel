@@ -105,7 +105,7 @@
   <text x="356" y="387" class="mono small" style="fill:#aff5b4;">matches target · native kernel &amp; ABI</text>
 
   <rect x="344" y="406" width="324" height="24" rx="6" fill="#0d1117" stroke="#30363d" stroke-dasharray="4 3"/>
-  <text x="506" y="422" text-anchor="middle" class="mono pill" style="fill:#c9d1d9;">fallback: custom test toolchain (qemu --run_under)</text>
+  <text x="506" y="422" text-anchor="middle" class="mono pill" style="fill:#c9d1d9;">emulate: custom test toolchain + --run_under=qemu</text>
 
   <!-- ==================== ARROWS: POOLS -> OUTCOMES ==================== -->
   <line x1="700" y1="224" x2="762" y2="224" stroke="#f85149" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#arr-red-d)"/>

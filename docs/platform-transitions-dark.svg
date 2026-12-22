@@ -77,7 +77,7 @@
   <text x="145" y="426" text-anchor="middle" class="mono pill" style="fill:#f0f6fc;">builds on macOS · 0 flags</text>
 
   <rect x="268" y="406" width="218" height="32" rx="7" fill="#0d1117" stroke="#30363d"/>
-  <text x="377" y="426" text-anchor="middle" class="mono pill" style="fill:#c9d1d9;">pattern: oci_image · bazel-lib</text>
+  <text x="377" y="426" text-anchor="middle" class="mono pill" style="fill:#c9d1d9;">platform_transition_filegroup</text>
 
   <!-- ==================== RIGHT PANEL: 1:N SPLIT (x=558..1040, y=160..458) ==================== -->
   <rect x="558" y="160" width="482" height="298" rx="14" fill="#131922" stroke="#30363d"/>

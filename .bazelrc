@@ -1,6 +1,5 @@
-# Hermetic action environment: stop host PATH/HOME/shell vars from leaking into
-# action digests and busting remote caches.
-common --incompatible_strict_action_env
+# Bazel 9 enables --incompatible_strict_action_env=true by default (static PATH
+# for actions with use_default_shell_env=True). Avoid unpinned --action_env=VAR.
 
 # Name output directories after the target platform (e.g. linux_arm64_musl-fastbuild).
 common --experimental_platform_in_output_dir

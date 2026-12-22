@@ -113,7 +113,7 @@
 
   <!-- Scan arrow -->
   <line x1="654" y1="108" x2="654" y2="128" stroke="#57606a" stroke-width="1.6" marker-end="url(#arr-muted-l)"/>
-  <text x="668" y="123" class="mono small">explicit register_toolchains(...) order</text>
+  <text x="668" y="123" class="mono small">top exec platform · first matching toolchain</text>
 
   <!-- Candidate 1 -->
   <rect x="628" y="134" width="396" height="52" rx="8" fill="#ffffff" stroke="#d8dee4"/>

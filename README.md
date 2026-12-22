@@ -46,7 +46,7 @@ Bazel separates *what a machine is* from *which compiler a rule runs*.
   <img alt="Bazel resolution flow from constraints to platforms to toolchains: canonical @platforms//os and @platforms//cpu plus custom //constraints:libc group into named platforms (@platforms//host, linux_x86_64, linux_arm64_musl); when a rule requests toolchain_type compiler_type, Bazel scans explicit register_toolchains entries in order and selects the first toolchain matching both exec and target." src="docs/constraints-platforms-toolchains-light.svg" width="1060">
 </picture>
 
-Register toolchains explicitly in priority order in [`MODULE.bazel`](MODULE.bazel). First match wins.
+Bazel ranks two ordered lists: **execution platforms** (`--extra_execution_platforms`, `register_execution_platforms`, `@platforms//host` last) and **toolchains** (`--extra_toolchains`, explicit `register_toolchains(...)` in [`MODULE.bazel`](MODULE.bazel)). For each execution platform, Bazel picks the first matching toolchain, then selects the highest-priority execution platform that satisfies every required toolchain.
 
 Constraints also drive conditional builds in [`app/BUILD.bazel`](app/BUILD.bazel):
 - **Compound `select()`:** `config_setting` combines constraints and flags (`linux` + `arm64` + `-c opt`).
@@ -80,7 +80,7 @@ On a laptop, `host` and `exec` are the same machine. On Remote Build Execution (
 
 Cross-compilation lets one uniform Linux x86_64 worker pool compile almost every target OS and CPU while sharing a single remote cache across all laptops.
 
-When one rule has an action that needs special hardware—such as macOS code signing or a GPU—declare an `exec_group` instead of moving the whole build off the uniform pool. In [`rules/defs.bzl`](rules/defs.bzl), `//app:signed_hello` compiles on `linux_x86_64` and routes only its signing step to macOS via `exec_group = "signer"`.
+When one rule has an action that needs special hardware—such as macOS code signing or a GPU—declare an `exec_group` instead of moving the whole build off the uniform pool. In [`rules/defs.bzl`](rules/defs.bzl), `//app:signed_hello` compiles on `linux_x86_64` and routes only its signing step to macOS via `exec_group = "signer"` (binding `_signer` with `cfg = config.exec("signer")`).
 
 ```sh
 # Inspect Bazel flipping //tools:codegen from target (linux_arm64_musl) to exec (linux_x86_64)
@@ -99,11 +99,11 @@ Pinning a compiler binary is not enough for hermetic builds. Compilers also read
   <img alt="Pinned sysroot comparison: left shows unpinned build (--//sysroots:hermetic=false) leaking host /usr/include and libc causing cross-compile failure, worker ABI drift, and unhashed cache keys; right shows pinned sysroot (--//sysroots:hermetic=true) passing versioned musl_1_2 headers as a depset from ToolchainInfo with strict_action_env." src="docs/pinned-sysroot-light.svg" width="1060">
 </picture>
 
-Three details in [`sysroots/BUILD.bazel`](sysroots/BUILD.bazel), [`toolchains/defs.bzl`](toolchains/defs.bzl), and [`.bazelrc`](.bazelrc) seal the sandbox:
+Three details in [`sysroots/BUILD.bazel`](sysroots/BUILD.bazel) and [`toolchains/defs.bzl`](toolchains/defs.bzl) keep actions hermetic:
 
 - **`depset` inputs:** `ToolchainInfo` passes sysroot files as a `depset` directly into `ctx.actions.run(inputs = ...)`.
 - **`File.dirname` root:** The `--sysroot` directory comes from an anchor file (`SYSROOT_ROOT`), so paths stay valid across external Bzlmod archives.
-- **Strict environment:** `--incompatible_strict_action_env` and `use_default_shell_env = False` block host `PATH` and `HOME` from action digests.
+- **Strict environment:** `ctx.actions.run` defaults to an empty environment (`use_default_shell_env = False`). For rules that opt into `use_default_shell_env = True`, Bazel's default `--incompatible_strict_action_env=true` supplies a static `PATH` instead of client shell variables; avoid unpinned `--action_env=VAR` flags.
 
 ```sh
 # Toggle off the pinned sysroot to see host OS leakage in a Linux ARM64 build
@@ -127,7 +127,7 @@ Starlark transitions in [`rules/transitions.bzl`](rules/transitions.bzl) set `//
 
 | Pattern | Rule in [`release/BUILD.bazel`](release/BUILD.bazel) | Production equivalent |
 |---|---|---|
-| **1:1 pinning** | `platform_pinned` (`:linux_only_daemon_arm64` builds on macOS with zero flags) | `platform_transition_filegroup`, `oci_image` |
+| **1:1 pinning** | `platform_pinned` (`:linux_only_daemon_arm64` builds on macOS with zero flags) | `platform_transition_filegroup` (used to wrap `oci_image`) |
 | **1:N split** | `multi_platform_bundle` (fans one target out via `ctx.split_attr.dep`) | Fat binaries, multi-arch OCI manifests |
 
 ```sh
@@ -154,7 +154,7 @@ Bazel 9 enforces this through `@bazel_tools//tools/test:default_test_toolchain_t
 |---|---|
 | **x86_64 pool only** (`--config=rbe_sim`) | Compiles the ARM64 binary on `x86_64`, then blocks test execution at analysis time. |
 | **x86_64 + ARM64 pools** (`--config=rbe_with_arm64`) | Compiles on `x86_64` and routes only test execution to `arm64`. |
-| **No native ARM64 workers** | Register a custom `default_test_toolchain_type` wrapping emulation (`qemu --run_under`). |
+| **No native ARM64 workers** | Register a custom `default_test_toolchain_type` (`empty_toolchain`) to allow `x86_64` exec, and pass `--run_under=//:qemu_wrapper`. |
 
 Tests also inherit `target_compatible_with` transitively: `bazel test //...` on macOS runs `//app:hello_test` and skips `//app:linux_daemon_test`.
 
@@ -173,12 +173,12 @@ bazel test //app/... --config=rbe_with_arm64 --platforms=//platforms:linux_arm64
 | File | Bazel 9 idiom |
 |---|---|
 | [`MODULE.bazel`](MODULE.bazel) | `bazel_dep("platforms")`, `bazel_skylib`, explicit ordered `register_toolchains(...)` |
-| [`.bazelrc`](.bazelrc) | `--incompatible_strict_action_env`, `--experimental_platform_in_output_dir` |
+| [`.bazelrc`](.bazelrc) | `--experimental_platform_in_output_dir`, RBE & debug configs |
 | [`constraints/BUILD.bazel`](constraints/BUILD.bazel) | Custom `libc` axis with `default_constraint_value` (OS and CPU via `@platforms`) |
 | [`platforms/BUILD.bazel`](platforms/BUILD.bazel) | `platform()`, `exec_properties`, auto-detected `@platforms//host` |
 | [`sysroots/BUILD.bazel`](sysroots/BUILD.bazel) | `bazel_skylib` `bool_flag`, `SYSROOT_ROOT` anchor file |
 | [`toolchains/defs.bzl`](toolchains/defs.bzl) | `ToolchainInfo` with `depset` files and `File.dirname` |
-| [`rules/defs.bzl`](rules/defs.bzl) | `cfg = "exec"`, `exec_groups`, `use_default_shell_env = False`, `test = True` |
+| [`rules/defs.bzl`](rules/defs.bzl) | `cfg = "exec"`, `config.exec("signer")`, `exec_groups`, `test = True` |
 | [`rules/transitions.bzl`](rules/transitions.bzl) | 1:1 pinning and 1:N split transitions (`ctx.split_attr`) |
 | [`app/BUILD.bazel`](app/BUILD.bazel) | Compound `config_setting`, transitive `target_compatible_with`, `toy_test` |
 | [`release/BUILD.bazel`](release/BUILD.bazel) | Platform-pinned targets and multi-arch bundles |
