@@ -25,11 +25,11 @@
   <!-- ==================== TOP TERMINAL DIFF (git-mq style) ==================== -->
   <rect x="20" y="16" width="482" height="106" rx="12" fill="#161b22" stroke="#30363d"/>
   <text x="34" y="34" class="sans eyebrow-sm" style="fill:#ff7b72;">CLI --platforms Loop</text>
+  <text x="488" y="34" text-anchor="end" class="mono small" style="fill:#ff7b72;">analysis cache wiped</text>
   <rect x="30" y="42" width="462" height="70" rx="8" fill="#0d1117" stroke="#30363d"/>
   <text x="42" y="64" class="mono code" style="fill:#9da7b3;">$ bazel build //app:hello --platforms=:macos_arm64</text>
   <rect x="36" y="76" width="450" height="28" rx="6" fill="#311216"/>
-  <text x="42" y="94" class="mono code" style="fill:#ffa198;">$ bazel build //app:hello --platforms=:linux_arm64</text>
-  <text x="478" y="94" text-anchor="end" class="mono small" style="fill:#ff7b72;"># cache wiped</text>
+  <text x="42" y="94" class="mono code" style="fill:#ffa198;">$ bazel build //app:hello --platforms=:linux_arm64_musl</text>
 
   <!-- Center Arrow -->
   <line x1="508" y1="69" x2="548" y2="69" stroke="#58a6ff" stroke-width="2" marker-end="url(#arr-blue-d)"/>

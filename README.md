@@ -46,7 +46,7 @@ Bazel separates *what a machine is* from *which compiler a rule runs*.
   <img alt="Bazel resolution flow from constraints to platforms to toolchains: canonical @platforms//os and @platforms//cpu plus custom //constraints:libc group into named platforms (@platforms//host, linux_x86_64, linux_arm64_musl); for each execution platform, Bazel picks the first matching toolchain, then selects the highest-priority execution platform (linux_x86_64 over @platforms//host fallback)." src="docs/constraints-platforms-toolchains-light.svg" width="1060">
 </picture>
 
-Bazel ranks two ordered lists: **execution platforms** (`--extra_execution_platforms`, `register_execution_platforms`, `@platforms//host` last) and **toolchains** (`--extra_toolchains`, explicit `register_toolchains(...)` in [`MODULE.bazel`](MODULE.bazel)). For each execution platform, Bazel picks the first matching toolchain, then selects the highest-priority execution platform that satisfies every required toolchain.
+Bazel ranks two ordered lists: **execution platforms** (`--extra_execution_platforms`, `register_execution_platforms`, `--host_platform` last) and **toolchains** (`--extra_toolchains`, explicit `register_toolchains(...)` in [`MODULE.bazel`](MODULE.bazel)). For each execution platform, Bazel picks the first matching toolchain, then selects the highest-priority execution platform that satisfies every required toolchain.
 
 Constraints also drive conditional builds in [`app/BUILD.bazel`](app/BUILD.bazel):
 - **Compound `select()`:** `config_setting` combines constraints and flags (`linux` + `arm64` + `-c opt`).
@@ -147,14 +147,14 @@ Bazel 9 enforces this on the default `"test"` exec group via `@bazel_tools//tool
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/test-routing-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="docs/test-routing-light.svg">
-  <img alt="Running cross-platform tests in Bazel 9: top terminal diff compares testing linux_arm64_musl on an x86_64-only RBE pool (blocked by default_test_toolchain_type) against adding a secondary linux_arm64_musl test pool (compile on x86_64, test on arm64); bottom flow shows test targets, two-pool execution routing, and pass or analysis-error outcomes." src="docs/test-routing-light.svg" width="1060">
+  <img alt="Running cross-platform tests in Bazel 9: top terminal diff compares testing linux_arm64_musl on an x86_64-only RBE pool (blocked by default_test_toolchain_type) against adding a secondary linux_arm64_musl test pool (compile on x86_64, test on arm64); bottom flow shows test targets, two-pool execution routing, and pass or test-action-blocked outcomes." src="docs/test-routing-light.svg" width="1060">
 </picture>
 
 | Execution setup | Behavior for `linux_arm64_musl` tests |
 |---|---|
-| **x86_64 pool only** (`--config=rbe_sim`) | Compiles the ARM64 binary on `x86_64`, then blocks test execution at analysis time. |
+| **x86_64 pool only** (`--config=rbe_sim`) | Builds the ARM64 test target on `x86_64` (`bazel build` succeeds), then fails the test action during `bazel test` (`FAILED TO BUILD`). |
 | **x86_64 + ARM64 pools** (`--config=rbe_with_arm64`) | Compiles on `x86_64` and routes only test execution to `arm64`. |
-| **No native ARM64 workers** | Register a custom `default_test_toolchain_type` (`empty_toolchain`) to allow `x86_64` exec, and pass `--run_under=//:qemu_wrapper`. |
+| **No native ARM64 workers** | Register a custom toolchain for `default_test_toolchain_type` (using `@bazel_tools//tools/test:empty_toolchain`) to allow `x86_64` exec, and pass `--run_under=//:qemu_wrapper` (built for exec by default). |
 
 Tests also inherit `target_compatible_with` transitively: `bazel test //...` on macOS runs `//app:hello_test` and skips `//app:linux_daemon_test`.
 
