@@ -1,19 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 476" width="1060" height="476" role="img" aria-label="Bazel matching engine from constraints to platforms to toolchain resolution: constraint settings (os, cpu, libc) are bundled into named platforms (macos_arm64 as host, linux_x86_64 as exec, linux_arm64_musl as target); when a rule requests toolchain_type compiler_type, Bazel scans registered toolchains top-to-bottom and selects the first toolchain matching both exec_compatible_with and target_compatible_with.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 530" width="1060" height="530" role="img" aria-label="Bazel resolution flow from constraints to platforms to toolchains: constraint settings (os, cpu, libc) group into named platforms (macos_arm64 as host, linux_x86_64 as exec, linux_arm64_musl as target); when a rule requests toolchain_type compiler_type, Bazel checks registered toolchains in order and selects the first toolchain that matches both exec_compatible_with and target_compatible_with.">
   <defs>
     <style>
       .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
       .mono { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace; }
-      .eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; fill: #656d76; }
-      .eyebrow-sm { font-size: 9.5px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; fill: #656d76; }
-      .sub { font-size: 10.5px; font-weight: 500; fill: #848d97; }
-      .code { font-size: 11.5px; font-weight: 600; fill: #1f2328; }
-      .code-sm { font-size: 10.5px; font-weight: 500; fill: #656d76; }
-      .body { font-size: 11.5px; font-weight: 400; fill: #656d76; }
-      .pill { font-size: 10px; font-weight: 700; }
-      .edge { font-size: 10.5px; font-weight: 600; }
+      .eyebrow { font-size: 12.5px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; fill: #1f2328; }
+      .eyebrow-sm { font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; fill: #57606a; }
+      .sub { font-size: 11.5px; font-weight: 500; fill: #57606a; }
+      .code { font-size: 13px; font-weight: 600; fill: #1f2328; }
+      .code-sm { font-size: 11.5px; font-weight: 500; fill: #424a53; }
+      .body { font-size: 12.5px; font-weight: 400; fill: #424a53; }
+      .pill { font-size: 11px; font-weight: 700; }
+      .edge { font-size: 11.5px; font-weight: 700; }
     </style>
     <marker id="arr-muted-l" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#8c959f"/>
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#57606a"/>
     </marker>
     <marker id="arr-blue-l" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
       <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0969da"/>
@@ -23,147 +23,141 @@
     </marker>
   </defs>
 
-  <!-- Outer frame -->
-  <rect x="0.5" y="0.5" width="1059" height="475" rx="14" fill="#ffffff" stroke="#d0d7de"/>
+  <rect x="0.5" y="0.5" width="1059" height="529" rx="14" fill="#ffffff" stroke="#d0d7de"/>
 
   <!-- ==================== COLUMN HEADERS ==================== -->
-  <text x="148" y="30" text-anchor="middle" class="sans eyebrow">1. Constraints</text>
-  <text x="148" y="45" text-anchor="middle" class="sans sub">axes (setting) · points (value)</text>
+  <text x="148" y="32" text-anchor="middle" class="sans eyebrow">1. Constraints</text>
+  <text x="148" y="49" text-anchor="middle" class="sans sub">axes (setting) · values</text>
 
-  <text x="458" y="30" text-anchor="middle" class="sans eyebrow">2. Platforms</text>
-  <text x="458" y="45" text-anchor="middle" class="sans sub">named bags · flags assign roles</text>
+  <text x="458" y="32" text-anchor="middle" class="sans eyebrow">2. Platforms</text>
+  <text x="458" y="49" text-anchor="middle" class="sans sub">named sets · CLI flags assign roles</text>
 
-  <text x="847" y="30" text-anchor="middle" class="sans eyebrow">3. Toolchain Resolution</text>
-  <text x="847" y="45" text-anchor="middle" class="sans sub">abstract toolchain_type · first match wins</text>
+  <text x="847" y="32" text-anchor="middle" class="sans eyebrow">3. Toolchain Resolution</text>
+  <text x="847" y="49" text-anchor="middle" class="sans sub">abstract toolchain_type · first match wins</text>
 
   <!-- ==================== COL 1: CONSTRAINTS (x=20..276, w=256) ==================== -->
-  <rect x="20" y="58" width="256" height="398" rx="12" fill="#f6f8fa" stroke="#d0d7de"/>
+  <rect x="20" y="64" width="256" height="446" rx="12" fill="#f6f8fa" stroke="#d0d7de"/>
 
   <!-- Axis 1: os -->
-  <rect x="34" y="72" width="228" height="86" rx="8" fill="#ffffff" stroke="#d0d7de"/>
-  <text x="46" y="90" class="sans eyebrow-sm">Axis · constraint_setting</text>
-  <text x="46" y="109" class="mono code">//constraints:os</text>
-  <rect x="46" y="121" width="60" height="22" rx="6" fill="#eaeef2"/>
-  <text x="76" y="136" text-anchor="middle" class="mono code-sm" style="fill:#1f2328;">macos</text>
-  <rect x="114" y="121" width="60" height="22" rx="6" fill="#eaeef2"/>
-  <text x="144" y="136" text-anchor="middle" class="mono code-sm" style="fill:#1f2328;">linux</text>
+  <rect x="34" y="78" width="228" height="92" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+  <text x="46" y="98" class="sans eyebrow-sm">constraint_setting</text>
+  <text x="46" y="120" class="mono code">//constraints:os</text>
+  <rect x="46" y="132" width="66" height="26" rx="6" fill="#eaeef2"/>
+  <text x="79" y="149" text-anchor="middle" class="mono code-sm" style="fill:#1f2328;">macos</text>
+  <rect x="120" y="132" width="66" height="26" rx="6" fill="#eaeef2"/>
+  <text x="153" y="149" text-anchor="middle" class="mono code-sm" style="fill:#1f2328;">linux</text>
 
   <!-- Axis 2: cpu -->
-  <rect x="34" y="170" width="228" height="86" rx="8" fill="#ffffff" stroke="#d0d7de"/>
-  <text x="46" y="188" class="sans eyebrow-sm">Axis · constraint_setting</text>
-  <text x="46" y="207" class="mono code">//constraints:cpu</text>
-  <rect x="46" y="219" width="60" height="22" rx="6" fill="#eaeef2"/>
-  <text x="76" y="234" text-anchor="middle" class="mono code-sm" style="fill:#1f2328;">arm64</text>
-  <rect x="114" y="219" width="66" height="22" rx="6" fill="#eaeef2"/>
-  <text x="147" y="234" text-anchor="middle" class="mono code-sm" style="fill:#1f2328;">x86_64</text>
+  <rect x="34" y="182" width="228" height="92" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+  <text x="46" y="202" class="sans eyebrow-sm">constraint_setting</text>
+  <text x="46" y="224" class="mono code">//constraints:cpu</text>
+  <rect x="46" y="236" width="66" height="26" rx="6" fill="#eaeef2"/>
+  <text x="79" y="253" text-anchor="middle" class="mono code-sm" style="fill:#1f2328;">arm64</text>
+  <rect x="120" y="236" width="74" height="26" rx="6" fill="#eaeef2"/>
+  <text x="157" y="253" text-anchor="middle" class="mono code-sm" style="fill:#1f2328;">x86_64</text>
 
   <!-- Axis 3: libc -->
-  <rect x="34" y="268" width="228" height="114" rx="8" fill="#ffffff" stroke="#d0d7de"/>
-  <text x="46" y="286" class="sans eyebrow-sm">Axis · constraint_setting</text>
-  <text x="46" y="305" class="mono code">//constraints:libc</text>
-  <rect x="46" y="317" width="84" height="22" rx="6" fill="#eaeef2"/>
-  <text x="88" y="332" text-anchor="middle" class="mono code-sm" style="fill:#1f2328;">darwin_sdk</text>
-  <rect x="138" y="317" width="84" height="22" rx="6" fill="#eaeef2"/>
-  <text x="180" y="332" text-anchor="middle" class="mono code-sm" style="fill:#1f2328;">glibc_2_35</text>
-  <rect x="46" y="347" width="76" height="22" rx="6" fill="#eaeef2"/>
-  <text x="84" y="362" text-anchor="middle" class="mono code-sm" style="fill:#1f2328;">musl_1_2</text>
+  <rect x="34" y="286" width="228" height="126" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+  <text x="46" y="306" class="sans eyebrow-sm">constraint_setting</text>
+  <text x="46" y="328" class="mono code">//constraints:libc</text>
+  <rect x="46" y="340" width="96" height="26" rx="6" fill="#eaeef2"/>
+  <text x="94" y="357" text-anchor="middle" class="mono code-sm" style="fill:#1f2328;">darwin_sdk</text>
+  <rect x="150" y="340" width="96" height="26" rx="6" fill="#eaeef2"/>
+  <text x="198" y="357" text-anchor="middle" class="mono code-sm" style="fill:#1f2328;">glibc_2_35</text>
+  <rect x="46" y="374" width="84" height="26" rx="6" fill="#eaeef2"/>
+  <text x="88" y="391" text-anchor="middle" class="mono code-sm" style="fill:#1f2328;">musl_1_2</text>
 
   <!-- Footer callout -->
-  <text x="36" y="405" class="sans body">Typed labels only.</text>
-  <text x="36" y="423" class="sans body">Used by <tspan class="mono code-sm" style="fill:#1f2328;">select()</tspan> and</text>
-  <text x="36" y="440" class="mono code-sm" style="fill:#1f2328;">target_compatible_with</text>
+  <text x="36" y="440" class="sans body">Typed labels only.</text>
+  <text x="36" y="462" class="sans body">Used by <tspan class="mono code-sm" style="fill:#1f2328;font-weight:600;">select()</tspan> and</text>
+  <text x="36" y="484" class="mono code-sm" style="fill:#1f2328;font-weight:600;">target_compatible_with</text>
 
   <!-- ==================== GUTTER 1 (x=276..330) ==================== -->
-  <path d="M 278 256 L 326 256" fill="none" stroke="#8c959f" stroke-width="1.8" marker-end="url(#arr-muted-l)"/>
-  <text x="302" y="244" text-anchor="middle" class="sans edge" style="fill:#656d76;">bundle</text>
+  <path d="M 278 286 L 326 286" fill="none" stroke="#57606a" stroke-width="2" marker-end="url(#arr-muted-l)"/>
+  <text x="302" y="274" text-anchor="middle" class="sans edge" style="fill:#424a53;">group</text>
 
   <!-- ==================== COL 2: PLATFORMS (x=330..586, w=256) ==================== -->
-  <rect x="330" y="58" width="256" height="398" rx="12" fill="#f6f8fa" stroke="#d0d7de"/>
+  <rect x="330" y="64" width="256" height="446" rx="12" fill="#f6f8fa" stroke="#d0d7de"/>
 
   <!-- Platform 1: HOST -->
-  <rect x="344" y="72" width="228" height="96" rx="8" fill="#ffffff" stroke="#d0d7de"/>
-  <rect x="356" y="83" width="46" height="18" rx="9" fill="#eaeef2"/>
-  <text x="379" y="96" text-anchor="middle" class="sans pill" style="fill:#1f2328;">HOST</text>
-  <text x="410" y="96" class="mono code-sm">--host_platform</text>
-  <text x="356" y="121" class="mono code">//platforms:macos_arm64</text>
-  <text x="356" y="141" class="mono code-sm">macos · arm64 · darwin_sdk</text>
-  <text x="356" y="157" class="sans sub">runs Bazel CLI &amp; analysis</text>
+  <rect x="344" y="78" width="228" height="108" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+  <rect x="356" y="90" width="54" height="20" rx="10" fill="#eaeef2"/>
+  <text x="383" y="104" text-anchor="middle" class="sans pill" style="fill:#1f2328;">HOST</text>
+  <text x="356" y="130" class="mono code">:macos_arm64</text>
+  <text x="356" y="150" class="mono code-sm">macos · arm64 · darwin_sdk</text>
+  <text x="356" y="170" class="mono code-sm" style="fill:#57606a;">--host_platform</text>
 
   <!-- Platform 2: EXEC -->
-  <rect x="344" y="182" width="228" height="96" rx="8" fill="#f0f7ff" stroke="#0969da"/>
-  <rect x="356" y="193" width="46" height="18" rx="9" fill="#0969da"/>
-  <text x="379" y="206" text-anchor="middle" class="sans pill" style="fill:#ffffff;">EXEC</text>
-  <text x="410" y="206" class="mono code-sm" style="fill:#0969da;">--extra_execution...</text>
-  <text x="356" y="231" class="mono code" style="fill:#0969da;">//platforms:linux_x86_64</text>
-  <text x="356" y="251" class="mono code-sm" style="fill:#0969da;">linux · x86_64 · glibc_2_35</text>
-  <text x="356" y="267" class="sans sub" style="fill:#0969da;">runs compiler &amp; codegen actions</text>
+  <rect x="344" y="198" width="228" height="108" rx="8" fill="#f0f7ff" stroke="#0969da" stroke-width="1.5"/>
+  <rect x="356" y="210" width="54" height="20" rx="10" fill="#0969da"/>
+  <text x="383" y="224" text-anchor="middle" class="sans pill" style="fill:#ffffff;">EXEC</text>
+  <text x="356" y="250" class="mono code" style="fill:#0969da;">:linux_x86_64</text>
+  <text x="356" y="270" class="mono code-sm" style="fill:#0969da;">linux · x86_64 · glibc_2_35</text>
+  <text x="356" y="290" class="mono code-sm" style="fill:#0969da;">--extra_execution_platforms</text>
 
   <!-- Platform 3: TARGET -->
-  <rect x="344" y="292" width="228" height="96" rx="8" fill="#ecfdf3" stroke="#1a7f37"/>
-  <rect x="356" y="303" width="56" height="18" rx="9" fill="#1a7f37"/>
-  <text x="384" y="316" text-anchor="middle" class="sans pill" style="fill:#ffffff;">TARGET</text>
-  <text x="420" y="316" class="mono code-sm" style="fill:#116329;">--platforms</text>
-  <text x="356" y="341" class="mono code" style="fill:#116329;">//platforms:linux_arm64_musl</text>
-  <text x="356" y="361" class="mono code-sm" style="fill:#116329;">linux · arm64 · musl_1_2</text>
-  <text x="356" y="377" class="sans sub" style="fill:#116329;">runs the final built binary</text>
+  <rect x="344" y="318" width="228" height="108" rx="8" fill="#ecfdf3" stroke="#1a7f37" stroke-width="1.5"/>
+  <rect x="356" y="330" width="66" height="20" rx="10" fill="#1a7f37"/>
+  <text x="389" y="344" text-anchor="middle" class="sans pill" style="fill:#ffffff;">TARGET</text>
+  <text x="356" y="370" class="mono code" style="fill:#116329;">:linux_arm64_musl</text>
+  <text x="356" y="390" class="mono code-sm" style="fill:#116329;">linux · arm64 · musl_1_2</text>
+  <text x="356" y="410" class="mono code-sm" style="fill:#116329;">--platforms</text>
 
   <!-- Footer callout -->
-  <text x="346" y="410" class="sans body">One <tspan class="mono code-sm" style="fill:#1f2328;">platform()</tspan> can serve as</text>
-  <text x="346" y="428" class="sans body">host, exec, or target.</text>
-  <text x="346" y="445" class="sans body">CLI flags assign each role.</text>
+  <text x="346" y="452" class="sans body">One <tspan class="mono code-sm" style="fill:#1f2328;font-weight:600;">platform()</tspan> can serve as</text>
+  <text x="346" y="472" class="sans body">host, exec, or target.</text>
+  <text x="346" y="492" class="sans body">CLI flags assign each role.</text>
 
   <!-- ==================== GUTTER 2 (x=586..654) ==================== -->
-  <!-- EXEC arrow -->
-  <path d="M 588 230 L 650 230" fill="none" stroke="#0969da" stroke-width="1.9" marker-end="url(#arr-blue-l)"/>
-  <text x="619" y="218" text-anchor="middle" class="sans edge" style="fill:#0969da;">exec</text>
-  <text x="619" y="246" text-anchor="middle" class="sans sub" style="fill:#0969da;">constraint</text>
+  <path d="M 588 252 L 650 252" fill="none" stroke="#0969da" stroke-width="2" marker-end="url(#arr-blue-l)"/>
+  <text x="619" y="240" text-anchor="middle" class="sans edge" style="fill:#0969da;">exec</text>
+  <text x="619" y="270" text-anchor="middle" class="sans sub" style="fill:#0969da;">match</text>
 
-  <!-- TARGET arrow -->
-  <path d="M 588 340 L 650 340" fill="none" stroke="#1a7f37" stroke-width="1.9" marker-end="url(#arr-green-l)"/>
-  <text x="619" y="328" text-anchor="middle" class="sans edge" style="fill:#116329;">target</text>
-  <text x="619" y="356" text-anchor="middle" class="sans sub" style="fill:#116329;">constraint</text>
+  <path d="M 588 372 L 650 372" fill="none" stroke="#1a7f37" stroke-width="2" marker-end="url(#arr-green-l)"/>
+  <text x="619" y="360" text-anchor="middle" class="sans edge" style="fill:#116329;">target</text>
+  <text x="619" y="390" text-anchor="middle" class="sans sub" style="fill:#116329;">match</text>
 
   <!-- ==================== COL 3: TOOLCHAIN RESOLUTION (x=654..1040, w=386) ==================== -->
-  <rect x="654" y="58" width="386" height="398" rx="12" fill="#f6f8fa" stroke="#d0d7de"/>
+  <rect x="654" y="64" width="386" height="446" rx="12" fill="#f6f8fa" stroke="#d0d7de"/>
 
   <!-- Rule Request Banner -->
-  <rect x="668" y="72" width="358" height="44" rx="8" fill="#f0f7ff" stroke="#0969da"/>
-  <text x="680" y="90" class="sans eyebrow-sm" style="fill:#0969da;">Rule requests abstract interface</text>
-  <text x="680" y="107" class="mono code" style="fill:#0969da;">toolchains = ["//toolchains:compiler_type"]</text>
+  <rect x="668" y="78" width="358" height="50" rx="8" fill="#f0f7ff" stroke="#0969da"/>
+  <text x="680" y="97" class="sans eyebrow-sm" style="fill:#0969da;">Rule requests abstract interface</text>
+  <text x="680" y="118" class="mono code" style="fill:#0969da;">toolchains = ["//toolchains:compiler_type"]</text>
 
   <!-- Scan label + small down arrow -->
-  <line x1="704" y1="118" x2="704" y2="137" stroke="#8c959f" stroke-width="1.6" marker-end="url(#arr-muted-l)"/>
-  <text x="716" y="132" class="mono code-sm">register_toolchains("//toolchains:all")</text>
+  <line x1="696" y1="130" x2="696" y2="152" stroke="#57606a" stroke-width="1.8" marker-end="url(#arr-muted-l)"/>
+  <text x="708" y="146" class="mono code-sm">register_toolchains("//toolchains:all")</text>
 
-  <!-- Candidate 1: SKIP -->
-  <rect x="668" y="143" width="358" height="58" rx="8" fill="#ffffff" stroke="#d0d7de"/>
-  <text x="680" y="164" class="mono code">#1 mac_to_mac_tc</text>
-  <rect x="942" y="150" width="72" height="19" rx="9.5" fill="#fff1f0" stroke="#cf222e"/>
-  <text x="978" y="163" text-anchor="middle" class="sans pill" style="fill:#a40e26;">REJECT</text>
-  <text x="680" y="187" class="mono code-sm">exec: mac/arm64 <tspan style="fill:#a40e26;font-weight:700;">✗</tspan>  ·  target: mac/arm64 <tspan style="fill:#a40e26;font-weight:700;">✗</tspan></text>
+  <!-- Candidate 1: REJECT -->
+  <rect x="668" y="158" width="358" height="64" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+  <text x="680" y="182" class="mono code">#1 mac_to_mac_tc</text>
+  <rect x="938" y="166" width="76" height="22" rx="11" fill="#fff1f0" stroke="#cf222e"/>
+  <text x="976" y="181" text-anchor="middle" class="sans pill" style="fill:#a40e26;">REJECT</text>
+  <text x="680" y="208" class="mono code-sm">exec: mac/arm64 <tspan style="fill:#a40e26;font-weight:700;">✗</tspan> · target: mac/arm64 <tspan style="fill:#a40e26;font-weight:700;">✗</tspan></text>
 
-  <!-- Candidate 2: SKIP -->
-  <rect x="668" y="211" width="358" height="58" rx="8" fill="#ffffff" stroke="#d0d7de"/>
-  <text x="680" y="232" class="mono code">#2 mac_to_linux_arm64_tc</text>
-  <rect x="942" y="218" width="72" height="19" rx="9.5" fill="#fff1f0" stroke="#cf222e"/>
-  <text x="978" y="231" text-anchor="middle" class="sans pill" style="fill:#a40e26;">REJECT</text>
-  <text x="680" y="255" class="mono code-sm">exec: mac/arm64 <tspan style="fill:#a40e26;font-weight:700;">✗</tspan>  ·  target: linux/arm64/musl <tspan style="fill:#116329;font-weight:700;">✓</tspan></text>
+  <!-- Candidate 2: REJECT -->
+  <rect x="668" y="232" width="358" height="64" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+  <text x="680" y="256" class="mono code">#2 mac_to_linux_arm64_tc</text>
+  <rect x="938" y="240" width="76" height="22" rx="11" fill="#fff1f0" stroke="#cf222e"/>
+  <text x="976" y="255" text-anchor="middle" class="sans pill" style="fill:#a40e26;">REJECT</text>
+  <text x="680" y="282" class="mono code-sm">exec: mac/arm64 <tspan style="fill:#a40e26;font-weight:700;">✗</tspan> · target: linux/arm64 <tspan style="fill:#116329;font-weight:700;">✓</tspan></text>
 
-  <!-- Candidate 3: SKIP -->
-  <rect x="668" y="279" width="358" height="58" rx="8" fill="#ffffff" stroke="#d0d7de"/>
-  <text x="680" y="300" class="mono code">#3 linux_x86_to_linux_x86_tc</text>
-  <rect x="942" y="286" width="72" height="19" rx="9.5" fill="#fff1f0" stroke="#cf222e"/>
-  <text x="978" y="299" text-anchor="middle" class="sans pill" style="fill:#a40e26;">REJECT</text>
-  <text x="680" y="323" class="mono code-sm">exec: linux/x86_64 <tspan style="fill:#116329;font-weight:700;">✓</tspan>  ·  target: linux/x86_64 <tspan style="fill:#a40e26;font-weight:700;">✗</tspan></text>
+  <!-- Candidate 3: REJECT -->
+  <rect x="668" y="306" width="358" height="64" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+  <text x="680" y="330" class="mono code">#3 linux_x86_to_linux_x86_tc</text>
+  <rect x="938" y="314" width="76" height="22" rx="11" fill="#fff1f0" stroke="#cf222e"/>
+  <text x="976" y="329" text-anchor="middle" class="sans pill" style="fill:#a40e26;">REJECT</text>
+  <text x="680" y="356" class="mono code-sm">exec: linux/x86_64 <tspan style="fill:#116329;font-weight:700;">✓</tspan> · target: linux/x86_64 <tspan style="fill:#a40e26;font-weight:700;">✗</tspan></text>
 
-  <!-- Candidate 4: MATCH -->
-  <rect x="668" y="347" width="358" height="68" rx="8" fill="#ecfdf3" stroke="#1a7f37" stroke-width="1.6"/>
-  <text x="680" y="368" class="mono code" style="fill:#116329;">#4 linux_x86_to_linux_arm64_tc</text>
-  <rect x="932" y="354" width="82" height="19" rx="9.5" fill="#1a7f37"/>
-  <text x="973" y="367" text-anchor="middle" class="sans pill" style="fill:#ffffff;">SELECTED</text>
-  <text x="680" y="388" class="mono code-sm" style="fill:#116329;">exec: linux/x86_64 ✓  ·  target: linux/arm64/musl ✓</text>
-  <text x="680" y="405" class="sans sub" style="fill:#116329;">Returns ToolchainInfo(compiler + pinned musl_1_2 sysroot)</text>
+  <!-- Candidate 4: SELECTED -->
+  <rect x="668" y="380" width="358" height="86" rx="8" fill="#ecfdf3" stroke="#1a7f37" stroke-width="1.8"/>
+  <text x="680" y="404" class="mono code" style="fill:#116329;">#4 linux_x86_to_linux_arm64_tc</text>
+  <rect x="928" y="388" width="86" height="22" rx="11" fill="#1a7f37"/>
+  <text x="971" y="403" text-anchor="middle" class="sans pill" style="fill:#ffffff;">SELECTED</text>
+  <text x="680" y="428" class="mono code-sm" style="fill:#116329;">exec: linux/x86_64 ✓ · target: linux/arm64 ✓</text>
+  <text x="680" y="452" class="sans body" style="fill:#116329;">Returns compiler + pinned musl_1_2 sysroot</text>
 
   <!-- Bottom note -->
-  <text x="847" y="440" text-anchor="middle" class="sans body">Trace: <tspan class="mono code-sm" style="fill:#1f2328;">--toolchain_resolution_debug</tspan></text>
+  <text x="847" y="492" text-anchor="middle" class="sans body">Trace: <tspan class="mono code-sm" style="fill:#1f2328;font-weight:600;">--toolchain_resolution_debug</tspan></text>
 </svg>

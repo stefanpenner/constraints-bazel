@@ -1,15 +1,33 @@
 # Bazel Platforms, Constraints, Toolchains, Sysroots, and Transitions
 
-A self-contained Bazel 9 reference and runnable playground for six related build concepts:
+A self-contained Bazel 9 reference and runnable playground. It requires no external downloads.
+
+## The Problem
+
+Builds fail in four predictable ways when teams cross-compile, adopt Remote Build Execution (RBE), or ship to multiple platforms:
+
+- **Host OS leakage:** Compilers read `/usr/include`, `/usr/lib`, or Xcode from the build machine. A binary built on macOS or Ubuntu 24.04 fails on Ubuntu 22.04 or Linux ARM64.
+- **Tool and target mismatch:** Build-time tools (code generators, `protoc`, compilers) must run on the build worker (`exec`), not on the developer laptop (`host`) or the production server (`target`).
+- **Hardcoded toolchains:** Rules that point to specific compilers break when the build moves between macOS, Linux, and RBE workers.
+- **Cache loss on multi-platform builds:** Running `bazel build --platforms=A` and then `bazel build --platforms=B` discards Bazel's analysis cache on each flag change.
+
+## What This Solves
+
+Six Bazel primitives separate machine properties from build rules so one build graph runs on any workstation or worker pool:
 
 1. **Constraints:** Typed labels that describe machine properties (`os`, `cpu`, `libc`).
 2. **Platforms:** Named sets of constraint values. CLI flags assign each platform to a role (`host`, `exec`, or `target`).
-3. **Toolchains:** Build tools matched to actions by `exec_compatible_with` and `target_compatible_with`.
+3. **Toolchains:** Compilers matched to actions by `exec_compatible_with` and `target_compatible_with`.
 4. **Exec and Host Decoupling:** Separation of the machine that runs Bazel (`host`), the machine that runs actions (`exec`), and the machine that runs outputs (`target`).
 5. **Pinned Sysroots:** Versioned target headers and libraries passed to the compiler as explicit action inputs.
-6. **Platform Transitions:** Starlark rules that set `//command_line_option:platforms` per target so one `bazel build` command builds multiple target platforms.
+6. **Platform Transitions:** Starlark rules that set `//command_line_option:platforms` per target so one `bazel build` command builds multiple platforms.
 
-This workspace uses no external downloads. Every rule and target runs locally with Bazel 9.
+## Why You Care
+
+- **Same output on every machine:** macOS laptops and Linux CI produce the same Linux ARM64 binary.
+- **Reliable remote caches:** Action digests include the exact sysroot and compiler inputs.
+- **No production ABI surprises:** Binaries link against a pinned `libc` version, not the CI image's OS libraries.
+- **Single-command releases:** One `bazel build` produces binaries for multiple platforms without flushing the analysis cache.
 
 ---
 
