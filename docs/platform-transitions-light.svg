@@ -30,12 +30,12 @@
   <rect x="34" y="28" width="106" height="20" rx="10" fill="#cf222e"/>
   <text x="87" y="42" text-anchor="middle" class="sans pill" style="fill:#ffffff;">CLI FLAG LOOP</text>
   <text x="152" y="38" class="mono code" style="fill:#a40e26;">--platforms=A  then  --platforms=B</text>
-  <text x="152" y="56" class="sans body" style="fill:#a40e26;">Each flag flip discards Skyframe's analysis cache.</text>
+  <text x="152" y="56" class="sans body" style="fill:#a40e26;">Each flag change discards the analysis cache.</text>
 
   <rect x="544" y="16" width="496" height="56" rx="10" fill="#ecfdf3" stroke="#1a7f37"/>
   <rect x="558" y="28" width="118" height="20" rx="10" fill="#1a7f37"/>
   <text x="617" y="42" text-anchor="middle" class="sans pill" style="fill:#ffffff;">TRANSITIONS</text>
-  <text x="688" y="38" class="mono code" style="fill:#116329;">bazel build //release:all (zero flags)</text>
+  <text x="688" y="38" class="mono code" style="fill:#116329;">bazel build //release:all</text>
   <text x="688" y="56" class="sans body" style="fill:#116329;">One graph · warm cache · isolated ST-&lt;hash&gt; dirs.</text>
 
   <!-- ==================== PANEL HEADERS ==================== -->
@@ -69,10 +69,10 @@
 
   <!-- Bottom note card -->
   <rect x="36" y="352" width="464" height="98" rx="8" fill="#ffffff" stroke="#d0d7de"/>
-  <text x="48" y="372" class="sans eyebrow-sm">Why Teams Pin Platforms in BUILD Files</text>
-  <text x="48" y="393" class="sans body">• <tspan class="mono code-sm" style="fill:#1f2328;">//release:hello_macos_arm64</tspan> &amp; <tspan class="mono code-sm" style="fill:#1f2328;">//release:hello_linux_arm64</tspan> build together.</text>
-  <text x="48" y="413" class="sans body">• Linux-only containers/daemons build cleanly from macOS with zero flags.</text>
-  <text x="48" y="433" class="sans body">• No human has to remember which <tspan class="mono code-sm" style="fill:#1f2328;">--platforms</tspan> flag a target needs.</text>
+  <text x="48" y="372" class="sans eyebrow-sm">Properties</text>
+  <text x="48" y="393" class="sans body">• Builds macOS and Linux targets in one invocation.</text>
+  <text x="48" y="413" class="sans body">• Builds Linux-only targets on macOS with no CLI flags.</text>
+  <text x="48" y="433" class="sans body">• Encodes required target platforms in <tspan class="mono code-sm" style="fill:#1f2328;">BUILD</tspan> files.</text>
 
   <!-- ==================== RIGHT PANEL: 1:N SPLIT (x=544..1040, w=496) ==================== -->
   <rect x="544" y="124" width="496" height="342" rx="12" fill="#f6f8fa" stroke="#d0d7de"/>

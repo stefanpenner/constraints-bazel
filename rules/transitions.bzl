@@ -1,19 +1,5 @@
-"""Starlark transitions for pinning platforms in BUILD files (no CLI --platforms needed).
+"""Starlark transitions for 1:1 platform pinning and 1:N multi-platform builds."""
 
-Two complementary patterns:
-  1. platform_pinned (1:1 transition):
-     Pins a single dependency to a specific target_platform — the exact pattern
-     behind aspect_bazel_lib's `platform_transition_filegroup` and rules_oci's
-     `oci_image(platform = ...)`.
-
-  2. multi_platform_bundle (1:N split transition):
-     Fans out ONE dependency across N platforms in a single `bazel build` graph,
-     keeping Skyframe's analysis cache warm instead of discarding it between runs.
-"""
-
-# ---------------------------------------------------------------------------
-# 1. 1:1 Platform Pinning Transition
-# ---------------------------------------------------------------------------
 def _pin_platform_impl(_settings, attr):
     return {
         "//command_line_option:platforms": [str(attr.target_platform)],
@@ -26,20 +12,17 @@ _pin_platform_transition = transition(
 )
 
 def _platform_pinned_impl(ctx):
-    # An outgoing transition on attr.label wraps the dependency in a 1-element list.
     dep = ctx.attr.dep[0]
     src_files = dep[DefaultInfo].files.to_list()
     if len(src_files) != 1:
         fail("platform_pinned expects a single output file, got %d" % len(src_files))
     src = src_files[0]
 
-    # Re-expose at a clean, predictable path (bazel-bin/release/<name>.out)
-    # while the underlying artifact lives in its own ST-<hash> config directory.
     out = ctx.actions.declare_file(ctx.label.name + ".out")
     ctx.actions.symlink(
         output = out,
         target_file = src,
-        progress_message = "Exposing pinned artifact %s -> %s" % (ctx.label, src.short_path),
+        progress_message = "Linking pinned output %s -> %s" % (ctx.label, src.short_path),
     )
     return [DefaultInfo(files = depset([out]))]
 
@@ -56,9 +39,6 @@ platform_pinned = rule(
     },
 )
 
-# ---------------------------------------------------------------------------
-# 2. 1:N Split Transition (Multi-Platform Bundle)
-# ---------------------------------------------------------------------------
 def _split_platforms_impl(_settings, attr):
     return {
         p.name: {"//command_line_option:platforms": [str(p)]}
@@ -72,11 +52,9 @@ _split_platforms_transition = transition(
 )
 
 def _multi_platform_bundle_impl(ctx):
-    # ctx.split_attr.dep maps each transition dict key (platform name) -> Target!
     lines = [
         "================================================================",
         " MULTI-PLATFORM BUNDLE: %s" % ctx.label,
-        " Built in ONE `bazel build` invocation (zero --platforms flags!)",
         "================================================================",
         "",
     ]

@@ -38,7 +38,7 @@
   <rect x="48" y="134" width="224" height="28" rx="6" fill="#21262d"/>
   <text x="58" y="152" class="mono code-sm" style="fill:#e6edf3;">inputs: [main.src, banner.h]</text>
   <rect x="48" y="172" width="224" height="28" rx="6" fill="#2d1317" stroke="#f85149"/>
-  <text x="58" y="190" class="mono code-sm" style="fill:#ff7b72;">NO --sysroot flag passed!</text>
+  <text x="58" y="190" class="mono code-sm" style="fill:#ff7b72;">No --sysroot flag</text>
   <text x="48" y="226" class="sans sub" style="fill:#ff7b72;">Action cache key omits system headers</text>
 
   <!-- Leak Arrow -->
@@ -57,19 +57,19 @@
 
   <!-- Failure Impacts -->
   <rect x="36" y="260" width="464" height="174" rx="10" fill="#0d1117" stroke="#f85149"/>
-  <text x="50" y="282" class="sans eyebrow-sm" style="fill:#ff7b72;">What Goes Wrong in Production</text>
+  <text x="50" y="282" class="sans eyebrow-sm" style="fill:#ff7b72;">Failure Modes</text>
 
   <rect x="50" y="294" width="436" height="36" rx="6" fill="#2d1317"/>
-  <text x="62" y="310" class="sans code" style="fill:#ff7b72;">1. Cross-compilation breaks</text>
-  <text x="62" y="324" class="sans body" style="fill:#ff7b72;">macOS headers leak into a Linux ARM64 build -&gt; wrong structs &amp; syscalls.</text>
+  <text x="62" y="310" class="sans code" style="fill:#ff7b72;">1. Cross-compilation fails</text>
+  <text x="62" y="324" class="sans body" style="fill:#ff7b72;">macOS headers do not match Linux ARM64 structs or syscalls.</text>
 
   <rect x="50" y="338" width="436" height="36" rx="6" fill="#2d1317"/>
-  <text x="62" y="354" class="sans code" style="fill:#ff7b72;">2. Silent ABI drift across machines</text>
-  <text x="62" y="368" class="sans body" style="fill:#ff7b72;">Ubuntu 24.04 links GLIBC_2.39 symbols that crash on Ubuntu 22.04 prod.</text>
+  <text x="62" y="354" class="sans code" style="fill:#ff7b72;">2. ABI drift across workers</text>
+  <text x="62" y="368" class="sans body" style="fill:#ff7b72;">Ubuntu 24.04 links GLIBC_2.39 symbols missing on Ubuntu 22.04.</text>
 
   <rect x="50" y="382" width="436" height="38" rx="6" fill="#2d1317"/>
-  <text x="62" y="398" class="sans code" style="fill:#ff7b72;">3. Remote cache poisoning</text>
-  <text x="62" y="412" class="sans body" style="fill:#ff7b72;">Two workers share the same action digest but emit different binaries.</text>
+  <text x="62" y="398" class="sans code" style="fill:#ff7b72;">3. Cache drift</text>
+  <text x="62" y="412" class="sans body" style="fill:#ff7b72;">Identical action digests produce different binaries on different hosts.</text>
 
   <!-- ==================== RIGHT PANEL: PINNED (x=544..1040, w=496) ==================== -->
   <rect x="544" y="58" width="496" height="392" rx="12" fill="#0f291a" stroke="#3fb950"/>
@@ -100,17 +100,17 @@
 
   <!-- Benefits -->
   <rect x="560" y="260" width="464" height="174" rx="10" fill="#0d1117" stroke="#3fb950"/>
-  <text x="574" y="282" class="sans eyebrow-sm" style="fill:#56d364;">What Pinned Sysroots Guarantee</text>
+  <text x="574" y="282" class="sans eyebrow-sm" style="fill:#56d364;">Guarantees</text>
 
   <rect x="574" y="294" width="436" height="36" rx="6" fill="#0f291a"/>
-  <text x="586" y="310" class="sans code" style="fill:#56d364;">1. True cross-compilation from any OS</text>
-  <text x="586" y="324" class="sans body" style="fill:#56d364;">macOS laptop and Linux RBE both compile against exact musl 1.2.5 headers.</text>
+  <text x="586" y="310" class="sans code" style="fill:#56d364;">1. Cross-compilation from any OS</text>
+  <text x="586" y="324" class="sans body" style="fill:#56d364;">macOS and Linux workers read identical musl 1.2.5 headers.</text>
 
   <rect x="574" y="338" width="436" height="36" rx="6" fill="#0f291a"/>
-  <text x="586" y="354" class="sans code" style="fill:#56d364;">2. Content-addressed cache keys</text>
-  <text x="586" y="368" class="sans body" style="fill:#56d364;">Every header &amp; lib in sysroot_files is hashed into the Bazel action digest.</text>
+  <text x="586" y="354" class="sans code" style="fill:#56d364;">2. Exact cache keys</text>
+  <text x="586" y="368" class="sans body" style="fill:#56d364;">Bazel hashes every file in sysroot_files into the action digest.</text>
 
   <rect x="574" y="382" width="436" height="38" rx="6" fill="#0f291a"/>
-  <text x="586" y="398" class="sans code" style="fill:#56d364;">3. Atomic, reviewable OS SDK upgrades</text>
-  <text x="586" y="412" class="sans body" style="fill:#56d364;">Bump one http_archive sha256 in MODULE.bazel -&gt; entire repo upgrades cleanly.</text>
+  <text x="586" y="398" class="sans code" style="fill:#56d364;">3. Atomic SDK updates</text>
+  <text x="586" y="412" class="sans body" style="fill:#56d364;">Change one http_archive sha256 to update the entire repository.</text>
 </svg>

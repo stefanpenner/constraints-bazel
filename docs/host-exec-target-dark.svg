@@ -31,7 +31,7 @@
   <rect x="34" y="28" width="94" height="20" rx="10" fill="#21262d"/>
   <text x="81" y="42" text-anchor="middle" class="sans pill" style="fill:#e6edf3;">LOCAL BUILD</text>
   <text x="140" y="38" class="mono code">Host == Exec (macos_arm64)</text>
-  <text x="140" y="55" class="sans body">Your laptop runs both Bazel AND all build actions.</text>
+  <text x="140" y="55" class="sans body">One machine runs Bazel and all actions.</text>
 
   <rect x="536" y="16" width="504" height="54" rx="10" fill="#0e223d" stroke="#58a6ff"/>
   <rect x="550" y="28" width="124" height="20" rx="10" fill="#58a6ff"/>
@@ -65,10 +65,10 @@
   <text x="46" y="328" class="sans body">  actions to Exec workers</text>
 
   <rect x="34" y="368" width="216" height="98" rx="8" fill="#291e08" stroke="#d29922"/>
-  <text x="46" y="388" class="sans eyebrow-sm" style="fill:#e3b341;">Why cfg="host" Was Replaced</text>
-  <text x="46" y="408" class="sans body" style="fill:#e3b341;">Building tools for HOST breaks</text>
-  <text x="46" y="425" class="sans body" style="fill:#e3b341;">when Host (macOS) != Exec (Linux):</text>
-  <text x="46" y="443" class="mono code-sm" style="fill:#e3b341;">Linux worker can't run Mach-O!</text>
+  <text x="46" y="388" class="sans eyebrow-sm" style="fill:#e3b341;">Why cfg="host" Fails on RBE</text>
+  <text x="46" y="408" class="sans body" style="fill:#e3b341;">Host tools fail when Host != Exec.</text>
+  <text x="46" y="425" class="sans body" style="fill:#e3b341;">A Linux x86_64 worker cannot run</text>
+  <text x="46" y="443" class="mono code-sm" style="fill:#e3b341;">a macOS Mach-O binary.</text>
 
   <!-- ==================== GUTTER 1 (x=264..332) ==================== -->
   <path d="M 266 290 L 328 290" fill="none" stroke="#58a6ff" stroke-width="1.9" marker-end="url(#arr-blue-d)"/>
@@ -89,10 +89,10 @@
   <text x="404" y="218" text-anchor="middle" class="mono pill" style="fill:#0d1117;">cfg = "exec"</text>
   <text x="458" y="218" class="mono code" style="fill:#e3b341;">//tools:codegen</text>
 
-  <text x="358" y="241" class="sans body" style="fill:#e3b341;">Exec transition sets tool's <tspan class="mono code-sm" style="fill:#e3b341;font-weight:700;">target = exec</tspan> (linux_x86_64)</text>
+  <text x="358" y="241" class="sans body" style="fill:#e3b341;">Sets codegen <tspan class="mono code-sm" style="fill:#e3b341;font-weight:700;">target = exec</tspan> (linux_x86_64)</text>
   <text x="358" y="261" class="mono code-sm" style="fill:#e3b341;">1. Toolchain: linux_x86_64 -&gt; linux_x86_64</text>
-  <text x="358" y="280" class="mono code-sm" style="fill:#e3b341;">2. Runs ELF x86_64 codegen binary ON worker</text>
-  <text x="358" y="299" class="mono code-sm" style="fill:#e3b341;">3. Emits pure data file: hello_banner.h</text>
+  <text x="358" y="280" class="mono code-sm" style="fill:#e3b341;">2. Runs ELF x86_64 binary on exec worker</text>
+  <text x="358" y="299" class="mono code-sm" style="fill:#e3b341;">3. Writes data file: hello_banner.h</text>
 
   <!-- Data arrow between Step A and Step B -->
   <line x1="416" y1="318" x2="416" y2="344" stroke="#d29922" stroke-width="1.8" marker-end="url(#arr-amber-d)"/>

@@ -3,8 +3,7 @@ module(
     version = "0.1.0",
 )
 
-# Register all 4 toolchains in //toolchains/BUILD.bazel.
-# Order matters: Bazel scans this list top-to-bottom and picks the FIRST
-# toolchain whose exec_compatible_with matches an available exec platform
-# AND whose target_compatible_with matches the current target platform.
+# Register all toolchains in //toolchains.
+# Bazel checks registered toolchains in order and selects the first match
+# for both exec_compatible_with and target_compatible_with.
 register_toolchains("//toolchains:all")

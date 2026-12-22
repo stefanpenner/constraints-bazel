@@ -69,8 +69,8 @@
   <text x="84" y="362" text-anchor="middle" class="mono code-sm" style="fill:#1f2328;">musl_1_2</text>
 
   <!-- Footer callout -->
-  <text x="36" y="405" class="sans body">Just typed labels — no execution.</text>
-  <text x="36" y="423" class="sans body">Also drive <tspan class="mono code-sm" style="fill:#1f2328;">select()</tspan> and</text>
+  <text x="36" y="405" class="sans body">Typed labels only.</text>
+  <text x="36" y="423" class="sans body">Used by <tspan class="mono code-sm" style="fill:#1f2328;">select()</tspan> and</text>
   <text x="36" y="440" class="mono code-sm" style="fill:#1f2328;">target_compatible_with</text>
 
   <!-- ==================== GUTTER 1 (x=276..330) ==================== -->
@@ -108,9 +108,9 @@
   <text x="356" y="377" class="sans sub" style="fill:#116329;">runs the final built binary</text>
 
   <!-- Footer callout -->
-  <text x="346" y="410" class="sans body">Same <tspan class="mono code-sm" style="fill:#1f2328;">platform()</tspan> can act as</text>
-  <text x="346" y="428" class="sans body">host, exec, or target depending</text>
-  <text x="346" y="445" class="sans body">on which CLI flag selects it.</text>
+  <text x="346" y="410" class="sans body">One <tspan class="mono code-sm" style="fill:#1f2328;">platform()</tspan> can serve as</text>
+  <text x="346" y="428" class="sans body">host, exec, or target.</text>
+  <text x="346" y="445" class="sans body">CLI flags assign each role.</text>
 
   <!-- ==================== GUTTER 2 (x=586..654) ==================== -->
   <!-- EXEC arrow -->
@@ -165,5 +165,5 @@
   <text x="680" y="405" class="sans sub" style="fill:#116329;">Returns ToolchainInfo(compiler + pinned musl_1_2 sysroot)</text>
 
   <!-- Bottom note -->
-  <text x="847" y="440" text-anchor="middle" class="sans body">Debug misses with <tspan class="mono code-sm" style="fill:#1f2328;">--toolchain_resolution_debug</tspan></text>
+  <text x="847" y="440" text-anchor="middle" class="sans body">Trace: <tspan class="mono code-sm" style="fill:#1f2328;">--toolchain_resolution_debug</tspan></text>
 </svg>

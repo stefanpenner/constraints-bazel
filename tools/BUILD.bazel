@@ -2,10 +2,7 @@ load("//rules:defs.bzl", "toy_codegen_binary")
 
 package(default_visibility = ["//visibility:public"])
 
-# A build-time code generator (like protoc, flatc, or a tablegen binary).
-# Consumers depend on this via cfg = "exec", so Bazel automatically compiles it
-# for the EXEC platform (local Mac or Linux RBE worker), even while cross-compiling
-# the app itself for Linux ARM64!
+# Build-time tool consumed via cfg = "exec".
 toy_codegen_binary(
     name = "codegen",
     src = "codegen.src",

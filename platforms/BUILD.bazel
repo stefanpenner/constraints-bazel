@@ -1,11 +1,8 @@
-# A platform is simply a NAMED BAG OF CONSTRAINT VALUES (at most one per setting).
-#
-# Crucial mental model:
-#   A platform itself is NOT "host", "exec", or "target".
-#   Those are ROLES assigned by Bazel flags:
-#     --host_platform             -> where Bazel itself runs
-#     --extra_execution_platforms -> where build actions run (local or RBE)
-#     --platforms                 -> where the built output binary will run
+# A platform is a named set of constraint values (at most one per setting).
+# CLI flags assign roles:
+#   --host_platform             -> runs Bazel CLI and server
+#   --extra_execution_platforms -> runs build actions
+#   --platforms                 -> runs the built output
 
 package(default_visibility = ["//visibility:public"])
 
@@ -25,8 +22,7 @@ platform(
         "//constraints:x86_64",
         "//constraints:glibc_2_35",
     ],
-    # In real RBE setups, exec_properties tells the remote scheduler which
-    # container image / worker pool to route actions to.
+    # RBE schedulers use exec_properties to select a worker pool or container.
     exec_properties = {
         "OSFamily": "Linux",
         "container-image": "docker://gcr.io/example/rbe-ubuntu22-x86_64@sha256:pinned",

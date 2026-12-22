@@ -1,33 +1,26 @@
-# The 3-part Bazel Toolchain Pattern:
-#   1. toolchain_type(":compiler_type")  -> the interface rules depend on
-#   2. toy_compiler_toolchain(...)       -> concrete compiler binary + pinned sysroot
-#   3. toolchain(...)                    -> registration with exec & target constraints
+# Toolchain matrix:
+#   1. toolchain_type(":compiler_type")  -> abstract interface for rules
+#   2. toy_compiler_toolchain(...)       -> concrete binary and pinned sysroot
+#   3. toolchain(...)                    -> registration with exec and target constraints
 #
-# Notice we intentionally register 4 toolchains and OMIT macos_arm64 -> linux_x86_64:
-#   #1 macos_arm64  -> macos_arm64       (native macOS build)
-#   #2 macos_arm64  -> linux_arm64_musl  (cross-compile FROM macOS TO Linux ARM64)
-#   #3 linux_x86_64 -> linux_x86_64      (native Linux x86_64 / RBE exec-tool build)
-#   #4 linux_x86_64 -> linux_arm64_musl  (RBE Linux x86_64 cross-compiling to ARM64)
-#
-# Try building for --platforms=//platforms:linux_x86_64 from macOS WITHOUT
-# --extra_execution_platforms=//platforms:linux_x86_64 to see a clean resolution failure!
+# Registered pairs (macos_arm64 -> linux_x86_64 is intentionally omitted):
+#   mac_to_mac_tc              : macos_arm64  -> macos_arm64
+#   mac_to_linux_arm64_tc      : macos_arm64  -> linux_arm64_musl
+#   linux_x86_to_linux_x86_tc  : linux_x86_64 -> linux_x86_64
+#   linux_x86_to_linux_arm64_tc: linux_x86_64 -> linux_arm64_musl
 
 load(":defs.bzl", "toy_compiler_toolchain")
 
 package(default_visibility = ["//visibility:public"])
 
-# 1. Abstract toolchain type (rules ONLY reference this label!)
 toolchain_type(name = "compiler_type")
 
 exports_files(["toy_cc.sh"])
 
-# ---------------------------------------------------------------------------
-# Toolchain #1: macOS ARM64 -> macOS ARM64 (native laptop build)
-# ---------------------------------------------------------------------------
 toy_compiler_toolchain(
     name = "mac_to_mac_impl",
     compiler = ":toy_cc.sh",
-    exec_desc = "macos / arm64 (local Mac)",
+    exec_desc = "macos / arm64 (local)",
     sysroot = "//sysroots:darwin_sdk_15",
     sysroot_dir = "sysroots/darwin_sdk_15",
     target_desc = "macos / arm64 / darwin-sdk-15",
@@ -49,13 +42,10 @@ toolchain(
     toolchain_type = ":compiler_type",
 )
 
-# ---------------------------------------------------------------------------
-# Toolchain #2: macOS ARM64 -> Linux ARM64 musl (local cross-compilation!)
-# ---------------------------------------------------------------------------
 toy_compiler_toolchain(
     name = "mac_to_linux_arm64_impl",
     compiler = ":toy_cc.sh",
-    exec_desc = "macos / arm64 (local Mac cross-compiler)",
+    exec_desc = "macos / arm64 (local)",
     sysroot = "//sysroots:musl_1_2",
     sysroot_dir = "sysroots/musl_1_2",
     target_desc = "linux / arm64 / musl-1.2.5",
@@ -77,13 +67,10 @@ toolchain(
     toolchain_type = ":compiler_type",
 )
 
-# ---------------------------------------------------------------------------
-# Toolchain #3: Linux x86_64 -> Linux x86_64 (native Linux / RBE exec tools)
-# ---------------------------------------------------------------------------
 toy_compiler_toolchain(
     name = "linux_x86_to_linux_x86_impl",
     compiler = ":toy_cc.sh",
-    exec_desc = "linux / x86_64 (Linux / RBE worker)",
+    exec_desc = "linux / x86_64 (worker)",
     sysroot = "//sysroots:glibc_2_35",
     sysroot_dir = "sysroots/glibc_2_35",
     target_desc = "linux / x86_64 / glibc-2.35",
@@ -105,13 +92,10 @@ toolchain(
     toolchain_type = ":compiler_type",
 )
 
-# ---------------------------------------------------------------------------
-# Toolchain #4: Linux x86_64 -> Linux ARM64 musl (RBE cross-compilation!)
-# ---------------------------------------------------------------------------
 toy_compiler_toolchain(
     name = "linux_x86_to_linux_arm64_impl",
     compiler = ":toy_cc.sh",
-    exec_desc = "linux / x86_64 (Linux / RBE worker)",
+    exec_desc = "linux / x86_64 (worker)",
     sysroot = "//sysroots:musl_1_2",
     sysroot_dir = "sysroots/musl_1_2",
     target_desc = "linux / arm64 / musl-1.2.5",

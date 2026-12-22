@@ -1,209 +1,227 @@
-# Bazel Core Concepts: Constraints, Platforms, Toolchains, Exec/Host Decoupling & Pinned Sysroots
+# Bazel Platforms, Constraints, Toolchains, Sysroots, and Transitions
 
-A visual guide and runnable **Bazel 9** playground for the five concepts that make cross-compilation, hermetic builds, and Remote Build Execution (RBE) click.
+A self-contained Bazel 9 reference and runnable playground for six related build concepts:
 
-These five ideas are actually **one connected pipeline**:
+1. **Constraints:** Typed labels that describe machine properties (`os`, `cpu`, `libc`).
+2. **Platforms:** Named sets of constraint values. CLI flags assign each platform to a role (`host`, `exec`, or `target`).
+3. **Toolchains:** Build tools matched to actions by `exec_compatible_with` and `target_compatible_with`.
+4. **Exec and Host Decoupling:** Separation of the machine that runs Bazel (`host`), the machine that runs actions (`exec`), and the machine that runs outputs (`target`).
+5. **Pinned Sysroots:** Versioned target headers and libraries passed to the compiler as explicit action inputs.
+6. **Platform Transitions:** Starlark rules that set `//command_line_option:platforms` per target so one `bazel build` command builds multiple target platforms.
 
-1. **Constraints** define a vocabulary of machine attributes (`os`, `cpu`, `libc`).
-2. **Platforms** bundle constraints into named machines; CLI flags assign them the roles **host**, **exec**, and **target**.
-3. **Toolchains** match an abstract `toolchain_type` to a concrete compiler using `exec_compatible_with` + `target_compatible_with`.
-4. **Exec + Host Decoupling** separates *where Bazel runs* (**host**), *where actions run* (**exec**), and *where outputs run* (**target**)—using `cfg = "exec"` so build-time tools run on the exec worker.
-5. **Pinned Sysroots** bundle versioned target OS headers and libraries directly into `ToolchainInfo` as explicit action inputs so builds never leak `/usr/include` or Xcode from the exec machine.
-6. **Platform Pinning & Split Transitions** let you pin targets to specific platforms in `BUILD` files so a **single** `bazel build` builds multiple platforms in parallel with zero `--platforms` CLI flags and zero analysis-cache invalidation.
-
-Everything in this repo is 100% self-contained (zero external downloads, pure Bazel 9 Starlark) so you can inspect every line and watch Bazel resolve platforms, transition configs, skip incompatible targets, and fail loudly when toolchains don't match.
+This workspace uses no external downloads. Every rule and target runs locally with Bazel 9.
 
 ---
 
-## 1. Constraints → Platforms → Toolchain Resolution
+## 1. Constraints, Platforms, and Toolchain Resolution
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/constraints-platforms-toolchains-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="docs/constraints-platforms-toolchains-light.svg">
-  <img alt="Bazel matching engine from constraints to platforms to toolchain resolution: constraint settings (os, cpu, libc) are bundled into named platforms (macos_arm64 as host, linux_x86_64 as exec, linux_arm64_musl as target); when a rule requests toolchain_type compiler_type, Bazel scans registered toolchains top-to-bottom and selects the first toolchain matching both exec_compatible_with and target_compatible_with." src="docs/constraints-platforms-toolchains-light.svg" width="1060">
+  <img alt="Bazel resolution flow from constraints to platforms to toolchains: constraint settings (os, cpu, libc) group into named platforms (macos_arm64 as host, linux_x86_64 as exec, linux_arm64_musl as target); when a rule requests toolchain_type compiler_type, Bazel checks registered toolchains in order and selects the first toolchain that matches both exec_compatible_with and target_compatible_with." src="docs/constraints-platforms-toolchains-light.svg" width="1060">
 </picture>
 
 ### Constraints (`constraints/BUILD.bazel`)
 
-A constraint has two halves:
-- **`constraint_setting`** — an *axis* (dimension), e.g., `//constraints:os`, `//constraints:cpu`, `//constraints:libc`.
-- **`constraint_value`** — a *point* on that axis, e.g., `//constraints:linux`, `//constraints:arm64`, `//constraints:musl_1_2`.
+A constraint consists of two rules:
 
-Constraints do not execute anything. They are typed labels consumed by:
+- `constraint_setting`: A property axis, such as `//constraints:os`, `//constraints:cpu`, or `//constraints:libc`.
+- `constraint_value`: One value on that axis, such as `//constraints:linux`, `//constraints:arm64`, or `//constraints:musl_1_2`.
+
+Constraints do not run code. Bazel reads them in four places:
+
 - `platform(constraint_values = [...])`
 - `toolchain(exec_compatible_with = [...], target_compatible_with = [...])`
-- `select({ "//constraints:linux": ... })` for conditional attributes
-- `target_compatible_with = ["//constraints:linux"]` to skip incompatible targets cleanly
+- `select({ "//constraints:linux": ... })`
+- `target_compatible_with = ["//constraints:linux"]`
 
 ### Platforms (`platforms/BUILD.bazel`)
 
-A `platform()` is just a **named bag of `constraint_value`s** (at most one per `constraint_setting`).
+A `platform` target groups `constraint_value` labels. Each `constraint_setting` can appear at most once in a platform.
 
-> **Key insight:** A platform itself is *not* inherently a "host", "exec", or "target" platform. Those are **roles** assigned by flags:
-> - `--host_platform` → where the `bazel` CLI/server runs
-> - `--extra_execution_platforms` → where build actions execute (local machine or RBE worker pool)
-> - `--platforms` → where the final built artifact will run
+A platform has no fixed role. Command-line flags assign roles during a build:
 
-### The 3-Part Toolchain Pattern (`toolchains/BUILD.bazel` & `toolchains/defs.bzl`)
-
-The most common source of confusion in Bazel is conflating three distinct targets:
-
-| Piece | Target in this repo | Purpose |
+| Role | Flag | Function |
 |---|---|---|
-| **1. Interface** | `toolchain_type(name = "compiler_type")` | Abstract contract. Rules *only* depend on this label (`toolchains = ["//toolchains:compiler_type"]`), never on a specific compiler. |
-| **2. Implementation** | `toy_compiler_toolchain(name = "linux_x86_to_linux_arm64_impl")` | Concrete rule returning `platform_common.ToolchainInfo(...)` with the compiler binary, flags, and pinned sysroot files. |
-| **3. Registration** | `toolchain(name = "linux_x86_to_linux_arm64_tc")` | Metadata wrapper binding `#2` to `#1` with `exec_compatible_with` ("what machine can **run** this compiler?") and `target_compatible_with` ("what machine can **run its output**?"). |
+| Host | `--host_platform` | Machine that runs the Bazel CLI and server. |
+| Exec | `--extra_execution_platforms` | Machine that runs build actions (local or RBE). |
+| Target | `--platforms` | Machine that runs the built output. |
 
-In `MODULE.bazel`, `register_toolchains("//toolchains:all")` registers all four toolchains. When an action needs `//toolchains:compiler_type`, Bazel checks each registered `toolchain()` against the available `exec` platforms and the requested `target` platform—**first match wins**.
+### Toolchains (`toolchains/BUILD.bazel`, `toolchains/defs.bzl`)
+
+Bazel separates a toolchain into three targets:
+
+| Part | Target | Function |
+|---|---|---|
+| Interface | `toolchain_type(name = "compiler_type")` | Abstract contract. Rules depend only on this label (`toolchains = ["//toolchains:compiler_type"]`). |
+| Implementation | `toy_compiler_toolchain` | Rule that returns `platform_common.ToolchainInfo` with the compiler binary and pinned sysroot files. |
+| Registration | `toolchain(...)` | Wrapper that binds an implementation to a `toolchain_type` and declares `exec_compatible_with` and `target_compatible_with`. |
+
+`MODULE.bazel` registers toolchains with `register_toolchains("//toolchains:all")`. When a rule requests `//toolchains:compiler_type`, Bazel checks registered toolchains in order. Bazel selects the first toolchain whose constraints match both an available `exec` platform and the active `target` platform.
 
 ---
 
-## 2. Host vs. Exec vs. Target Decoupling (`cfg = "exec"`)
+## 2. Host, Exec, and Target Decoupling
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/host-exec-target-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="docs/host-exec-target-light.svg">
-  <img alt="Host versus Exec versus Target decoupling in Bazel: Host (macOS arm64 laptop) runs Bazel CLI and analysis; Exec (Linux x86_64 RBE worker) runs actions, applying cfg=exec transition so codegen targets linux_x86_64 while app compiles with linux_x86_64 to linux_arm64_musl cross-toolchain; Target (Linux arm64 musl server) runs the final binary." src="docs/host-exec-target-light.svg" width="1060">
+  <img alt="Host, Exec, and Target decoupling in Bazel: Host (macos_arm64) runs Bazel CLI and analysis; Exec (linux_x86_64 worker) runs actions, applying cfg=exec so codegen targets linux_x86_64 while app compiles with linux_x86_64 to linux_arm64_musl; Target (linux_arm64_musl) runs the output artifact." src="docs/host-exec-target-light.svg" width="1060">
 </picture>
 
-Why does Bazel distinguish **Host** from **Exec**?
+In a local build, the same machine acts as both `host` and `exec` (`host == exec`). In a Remote Build Execution (RBE) build, three different machines participate:
 
-- **Local build:** Your macOS laptop runs both the Bazel server (**host**) and the compiler actions (**exec**), so `Host == Exec`.
-- **Remote / RBE build:** Your macOS laptop runs Bazel (**host**), a remote Linux x86_64 cluster runs compilers and tests (**exec**), and the final artifact ships to a Linux ARM64 server (**target**). All three are different: **`Host != Exec != Target`**.
+- **Host:** Developer workstation (`macos_arm64`) runs the Bazel server and evaluates `BUILD` and `.bzl` files.
+- **Exec:** Remote worker (`linux_x86_64`) runs compilers and code generators.
+- **Target:** Production machine (`linux_arm64_musl`) runs the final binary.
 
-### Why `cfg = "exec"` matters for build-time tools
+### Build-Time Tools and `cfg = "exec"`
 
-Suppose `//app:hello` needs a code generator (`//tools:codegen`, like `protoc` or `flatc`) to run *during the build* and emit `hello_banner.h`.
+`//app:hello` runs a build-time tool (`//tools:codegen`) to generate `hello_banner.h` before compilation.
 
-- You **cannot** build `codegen` for `target` (`linux_arm64_musl`), because the Linux x86_64 RBE worker cannot execute an ARM64 binary.
-- You **cannot** build `codegen` for `host` (`macos_arm64`), because the Linux x86_64 RBE worker cannot execute a macOS Mach-O binary either! (That is why Bazel deprecated legacy `cfg = "host"`.)
-- Instead, `rules/defs.bzl` declares:
-  ```python
-  "codegen": attr.label(executable = True, cfg = "exec", mandatory = True)
-  ```
-  The **`exec` transition** switches `codegen`'s **target platform** to match the action's **exec platform** (`linux_x86_64`). In one single build:
-  1. `//tools:codegen` resolves `linux_x86_64 → linux_x86_64` and runs on the worker to emit `hello_banner.h`.
-  2. `//app:hello` resolves `linux_x86_64 → linux_arm64_musl` to compile `main.src` + `hello_banner.h` for production.
+- `//tools:codegen` cannot target `linux_arm64_musl`, because the `linux_x86_64` worker cannot run an ARM64 binary.
+- `//tools:codegen` cannot target `macos_arm64` (`host`), because the `linux_x86_64` worker cannot run a Mach-O binary. For this reason, Bazel replaced legacy `cfg = "host"` with `cfg = "exec"`.
+
+In `rules/defs.bzl`, `toy_app` declares:
+
+```python
+"codegen": attr.label(executable = True, cfg = "exec", mandatory = True)
+```
+
+The `exec` transition sets the target platform of `//tools:codegen` to the action's `exec` platform (`linux_x86_64`). In one build:
+
+1. Bazel compiles `//tools:codegen` with the `linux_x86_64 -> linux_x86_64` toolchain and runs it on the `exec` worker to produce `hello_banner.h`.
+2. Bazel compiles `//app:hello` with the `linux_x86_64 -> linux_arm64_musl` toolchain using `main.src` and `hello_banner.h`.
 
 ---
 
-## 3. Pinned Sysroots (Hermetic Toolchains)
+## 3. Pinned Sysroots
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/pinned-sysroot-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="docs/pinned-sysroot-light.svg">
-  <img alt="Comparison of unpinned host-leaking builds versus pinned hermetic sysroots in Bazel toolchains: unpinned builds read /usr/include and host libc from the exec machine causing ABI mismatches and cache poisoning, whereas pinned sysroots attach versioned headers and libraries directly to ToolchainInfo as explicit Bazel action inputs via --sysroot." src="docs/pinned-sysroot-light.svg" width="1060">
+  <img alt="Comparison of unpinned host builds and pinned sysroots: unpinned builds read /usr/include and host libc from the exec machine causing ABI mismatches and cache drift; pinned sysroots attach versioned headers and libraries to ToolchainInfo as explicit Bazel action inputs via --sysroot." src="docs/pinned-sysroot-light.svg" width="1060">
 </picture>
 
-Pinning a compiler binary (`clang`) is only half of a hermetic toolchain. Every C/C++/Rust/Go-cgo compile also needs the **target OS's headers and system libraries** (`stdio.h`, `libc`, `crt1.o`, kernel headers)—collectively called the **sysroot**.
+A compiler binary requires the target operating system's headers and system libraries (`stdio.h`, `libc`, `crt1.o`). This directory tree is the **sysroot**.
 
-- **Without a pinned sysroot:** the compiler silently falls back to `/usr/include` or Xcode on the exec machine. Cross-compiling from macOS to Linux breaks immediately, and Ubuntu 22.04 vs. 24.04 workers silently produce incompatible `glibc` symbols under the same Bazel action digest (poisoning remote caches).
-- **With a pinned sysroot (`sysroots/BUILD.bazel`):** the sysroot is a content-addressed filegroup (in production, an `http_archive` pinned by `sha256`) attached to `ToolchainInfo` and passed to the compiler via `--sysroot=<execpath>` **and** listed in `ctx.actions.run(inputs = ...)`. Bazel automatically stages the sysroot into every sandbox/RBE worker and hashes it into the action cache key.
+### Unpinned Builds
+
+Without a pinned sysroot, the compiler reads `/usr/include`, `/usr/lib`, or Xcode SDKs from the `exec` machine:
+
+- Cross-compilation fails because `exec` headers do not match the `target` ABI.
+- Different worker OS versions (for example, Ubuntu 22.04 and Ubuntu 24.04) link different `glibc` symbols.
+- Bazel does not hash host system files into the action digest, which causes cache drift.
+
+### Pinned Sysroots (`sysroots/BUILD.bazel`)
+
+A pinned sysroot is a versioned archive (in production, an `http_archive` pinned by `sha256`) stored in `ToolchainInfo`. The compilation rule passes the sysroot path with `--sysroot=<execpath>` and adds all sysroot files to `ctx.actions.run(inputs = ...)`.
+
+Bazel stages those exact files into every sandbox and RBE worker, and includes their hashes in the action cache key.
 
 ---
 
-## 4. Pinning Platforms in `BUILD` Files (1:1 & 1:N Transitions)
+## 4. Platform Pinning and Split Transitions
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/platform-transitions-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="docs/platform-transitions-light.svg">
-  <img alt="Starlark platform transitions in Bazel comparing CLI --platforms loops that discard the analysis cache against single-build transitions: left shows 1:1 platform pinning (platform_pinned) setting //command_line_option:platforms so macOS and Linux-only targets build together with zero flags; right shows 1:N split transition (multi_platform_bundle) fanning out one //app:hello dependency into parallel ST-hashed linux_x86_64 and linux_arm64_musl outputs in one build graph." src="docs/platform-transitions-light.svg" width="1060">
+  <img alt="Starlark platform transitions in Bazel compared against CLI --platforms loops: 1:1 platform pinning (platform_pinned) sets //command_line_option:platforms per target; 1:N split transition (multi_platform_bundle) builds one dependency across multiple ST-hashed platforms in one graph." src="docs/platform-transitions-light.svg" width="1060">
 </picture>
 
-Passing `--platforms=...` on the CLI works for one-off builds, but running `bazel build --platforms=A` followed by `bazel build --platforms=B` forces Bazel to **discard Skyframe's analysis cache** on every flag flip—and forces every caller to remember which flag each target requires.
+Changing `--platforms` on the command line between builds discards Bazel's Skyframe analysis cache. It also forces callers to pass the correct platform flag for each target.
 
-Instead, Starlark **transitions** (`rules/transitions.bzl`) rewrite `//command_line_option:platforms` on a dependency edge so multiple platforms live side-by-side in **one** build graph (each isolated in its own `bazel-out/...-ST-<hash>/` directory):
+Starlark transitions (`rules/transitions.bzl`) set `//command_line_option:platforms` on dependency edges. Bazel places each transitioned configuration in its own `bazel-out/...-ST-<hash>/` directory so outputs do not collide in one build graph.
 
-- **1:1 Platform Pinning (`platform_pinned` in `release/BUILD.bazel`):** Wraps a single target with `target_platform = "//platforms:linux_arm64_musl"`. This is the exact pattern behind `platform_transition_filegroup` in `aspect_bazel_lib` and `oci_image` in `rules_oci`. Because the transition runs *before* `target_compatible_with`, even a Linux-only target (`//release:linux_only_daemon_arm64`) builds cleanly from macOS with zero CLI flags.
-- **1:N Split Transition (`multi_platform_bundle` in `release/BUILD.bazel`):** Returns a dictionary of `{platform_name: {"//command_line_option:platforms": [label]}}`, fanning out **one** `//app:hello` dependency across N platforms in parallel and reading them back via `ctx.split_attr.dep`.
+- **1:1 Platform Pinning (`platform_pinned`):** Sets one `target_platform` on a dependency. Production equivalents include `platform_transition_filegroup` (`aspect_bazel_lib`) and `oci_image` (`rules_oci`). Because the transition applies before compatibility checks, `//release:linux_only_daemon_arm64` builds on macOS without `--platforms`.
+- **1:N Split Transition (`multi_platform_bundle`):** Returns a dictionary mapping each platform name to `{"//command_line_option:platforms": [label]}`. Bazel builds one dependency (`//app:hello`) for all listed platforms in parallel and exposes the results in `ctx.split_attr.dep`.
 
 ---
 
-## 5. Hands-On Labs ("Run It & Break It")
+## 5. Procedures
 
-Every lab runs locally with Bazel 9 (`bazel --version`) and writes a human-readable artifact to `bazel-bin/app/hello.out` showing the exact toolchain, exec platform, target platform, `cfg = "exec"` codegen target, `select()` branch, and pinned sysroot used.
+Run each command from the repository root. Each build writes a report to `bazel-bin/.../*.out` that lists the selected toolchain, `exec` platform, `target` platform, codegen platform, `select()` branch, and sysroot.
 
-### Lab 1 — Native build (`Host == Exec == Target`)
+### 1. Native Build (`host == exec == target`)
 
 ```sh
 bazel build //app:all --show_result=10
 cat bazel-bin/app/hello.out
 ```
 
-**Watch for:**
-- `//app:hello` picks `mac_arm64_to_mac_arm64` (on macOS) or `linux_x86_64_to_linux_x86_64` (on Linux) and uses the matching pinned sysroot.
-- On macOS, `//app:linux_only_daemon` prints `Target //app:linux_only_daemon was skipped` because its `target_compatible_with = ["//constraints:linux"]` is not satisfied.
-- Try requesting it explicitly (`bazel build //app:linux_only_daemon`) to see Bazel explain the exact missing constraint.
+Expected result on macOS:
+- `//app:hello` selects `mac_arm64_to_mac_arm64` and `sysroots/darwin_sdk_15`.
+- `//app:linux_only_daemon` reports `was skipped` because `target_compatible_with` requires `//constraints:linux`.
+- Running `bazel build //app:linux_only_daemon` explicitly fails and prints the missing constraint.
 
-### Lab 2 — Local cross-compilation (`Host == Exec != Target`)
+### 2. Local Cross-Compilation (`host == exec != target`)
 
 ```sh
 bazel build //app:all --platforms=//platforms:linux_arm64_musl --show_result=10
 cat bazel-bin/app/hello.out
 ```
 
-**Watch for:**
-- **Both** `//app:hello` and `//app:linux_only_daemon` now build!
-- `//app:hello` uses `mac_arm64_to_linux_arm64_musl` + pinned `sysroots/musl_1_2`, and `select()` switches to `USE_EPOLL_LINUX=1`.
-- Meanwhile, `//tools:codegen` (inside the Generated Header section) was **still compiled for `macos / arm64`** via `cfg = "exec"` so your Mac can run it during the build!
+Expected result:
+- Both `//app:hello` and `//app:linux_only_daemon` build.
+- `//app:hello` selects `mac_arm64_to_linux_arm64_musl`, `sysroots/musl_1_2`, and `USE_EPOLL_LINUX=1`.
+- `//tools:codegen` stays on `mac_arm64_to_mac_arm64` because `cfg = "exec"` targets the local `exec` machine.
 
-### Lab 3 — Full 3-way decoupling / RBE simulation (`Host != Exec != Target`)
+### 3. Simulated RBE Decoupling (`host != exec != target`)
 
 ```sh
 bazel build //app:hello --config=rbe_sim --platforms=//platforms:linux_arm64_musl
 cat bazel-bin/app/hello.out
 ```
 
-*(Note: `--config=rbe_sim` expands to `--extra_execution_platforms=//platforms:linux_x86_64` in `.bazelrc`. Our toy compiler is portable POSIX `/bin/sh` so you can watch the full RBE toolchain selection run locally; in production RBE, `exec_properties` routes these actions to a Linux container.)*
+`--config=rbe_sim` sets `--extra_execution_platforms=//platforms:linux_x86_64` in `.bazelrc`. The mock compiler (`toolchains/toy_cc.sh`) is POSIX `/bin/sh` so the action runs locally while Bazel resolves Linux `exec` toolchains. In production RBE, `exec_properties` routes actions to a Linux container.
 
-**Watch for:**
-- **Host:** `macos_arm64` (your laptop)
-- **Exec:** `linux_x86_64` (simulated RBE worker)
-- **Target:** `linux_arm64_musl` (production server)
-- `//tools:codegen` automatically switches to **`linux_x86_64_to_linux_x86_64` (`glibc_2_35`)** while `//app:hello` switches to **`linux_x86_64_to_linux_arm64_musl` (`musl_1_2`)**!
+Expected result:
+- `//tools:codegen` selects `linux_x86_64_to_linux_x86_64` (`glibc_2_35`).
+- `//app:hello` selects `linux_x86_64_to_linux_arm64_musl` (`musl_1_2`).
 
-### Lab 4 — Inspect the `cfg = "exec"` transition with `cquery`
+### 4. Inspect `cfg = "exec"` with `cquery`
 
 ```sh
 bazel cquery --transitions=full //app:hello --config=rbe_sim --platforms=//platforms:linux_arm64_musl
 ```
 
-**Watch for this exact line in the output:**
+Expected result:
 ```text
   codegen#//tools:codegen#(exec + ...)
     platforms:[//platforms:linux_arm64_musl] -> [[//platforms:linux_x86_64]]
     is exec configuration:false -> [true]
 ```
-You are literally watching Bazel flip `--platforms` from `target` (`linux_arm64_musl`) to `exec` (`linux_x86_64`) on the `codegen` edge.
 
-### Lab 5 — Trigger a toolchain resolution failure & debug it
+### 5. Debug a Toolchain Resolution Failure
 
-We intentionally omitted a `macos_arm64 → linux_x86_64` cross-toolchain in `toolchains/BUILD.bazel`. Try building for `linux_x86_64` from macOS without an RBE exec platform:
+`toolchains/BUILD.bazel` intentionally omits a `macos_arm64 -> linux_x86_64` toolchain. Run:
 
 ```sh
 bazel build //app:hello --platforms=//platforms:linux_x86_64 --config=debug_tc
 ```
 
-**Watch for:**
-- `--config=debug_tc` (`--toolchain_resolution_debug=//toolchains:compiler_type`) prints every registered toolchain and the *exact* constraint values that mismatched!
-- Notice `linux_x86_to_linux_x86_tc` matches the **target** platform, but rejects the **exec** platform (`macos_arm64` lacks `linux, x86_64`).
-- Now add `--config=rbe_sim` and watch it immediately succeed:
-  ```sh
-  bazel build //app:hello --platforms=//platforms:linux_x86_64 --config=rbe_sim
-  cat bazel-bin/app/hello.out
-  ```
+Expected result:
+- `--config=debug_tc` (`--toolchain_resolution_debug=//toolchains:compiler_type`) lists each candidate toolchain and its mismatched constraint values.
+- `linux_x86_to_linux_x86_tc` matches the `target` platform but rejects the `exec` platform (`macos_arm64`).
 
-### Lab 6 — Compare pinned vs. unpinned sysroot (host leakage)
+Add `--config=rbe_sim` to supply a `linux_x86_64` `exec` platform:
+
+```sh
+bazel build //app:hello --platforms=//platforms:linux_x86_64 --config=rbe_sim
+cat bazel-bin/app/hello.out
+```
+
+### 6. Compare Pinned and Unpinned Sysroots
 
 ```sh
 bazel build //app:hello --platforms=//platforms:linux_arm64_musl --//sysroots:hermetic=false
 cat bazel-bin/app/hello.out
 ```
 
-**Watch for:**
-- Even though `--platforms` is `linux_arm64_musl`, the artifact now reports `UNPINNED (HOST LEAK! read from exec machine: Darwin ...)` — illustrating exactly how missing `--sysroot` inputs silently corrupt cross-compiles and remote caches.
+Expected result:
+- The `linux_arm64_musl` output records `UNPINNED (HOST LEAK)` with the local `uname -srm` string instead of `sysroots/musl_1_2`.
 
-### Lab 7 — Pin platforms in `BUILD` (multi-platform build with ZERO `--platforms` flags!)
+### 7. Build Multiple Platforms Without `--platforms`
 
 ```sh
 bazel build //release:all
@@ -211,51 +229,53 @@ cat bazel-bin/release/local_multi_platform_manifest.txt
 cat bazel-bin/release/linux_only_daemon_arm64.out
 ```
 
-**Watch for:**
-- One single `bazel build //release:all` builds **both** `macos_arm64` and `linux_arm64_musl` outputs with **zero `--platforms` flags** and **no analysis-cache discard**.
-- `//release:linux_only_daemon_arm64` succeeds right on macOS because the transition pins `//platforms:linux_arm64_musl` before `target_compatible_with` runs.
-- In `local_multi_platform_manifest.txt`, notice Bazel gave the transitioned Linux output its own isolated `bazel-out/...-ST-<hash>/bin/app/hello.out` directory so it never collides with the macOS output.
-- Inspect the 1:N split transition live:
-  ```sh
-  bazel cquery --transitions=full //release:local_multi_platform
-  ```
+Expected result:
+- One `bazel build` invocation builds `macos_arm64` and `linux_arm64_musl` targets without discarding the analysis cache.
+- `//release:linux_only_daemon_arm64` builds on macOS with no CLI flags.
+- `local_multi_platform_manifest.txt` lists the separate `bazel-out/...-ST-<hash>/` paths.
 
-### Lab 8 — Single-invocation multi-arch Linux release on RBE (`x86_64` + `arm64`)
+Inspect the split transition:
+
+```sh
+bazel cquery --transitions=full //release:local_multi_platform
+```
+
+### 8. Multi-Architecture Linux Bundle on Simulated RBE
 
 ```sh
 bazel build //release:rbe_linux_multi_arch --config=rbe_sim
 cat bazel-bin/release/rbe_linux_multi_arch_manifest.txt
 ```
 
-**Watch for:**
-- One target fans out `//app:hello` into **two** distinct `ST-<hash>` Linux binaries (`linux_x86_64` with `glibc_2_35` and `linux_arm64_musl` with `musl_1_2`) in parallel in one build graph.
+Expected result:
+- One target builds `//app:hello` for both `linux_x86_64` (`glibc_2_35`) and `linux_arm64_musl` (`musl_1_2`) in parallel.
 
 ---
 
-## 6. Repo Map & Real-World Mapping
+## 6. Repository Map
 
-| File | What it teaches | Real-world production equivalent |
+| File | Concept | Production Equivalent |
 |---|---|---|
 | [`MODULE.bazel`](MODULE.bazel) | `register_toolchains("//toolchains:all")` | `bazel_dep(name = "platforms")`, `toolchains_llvm`, `rules_cc` |
-| [`.bazelrc`](.bazelrc) | `--host_platform`, `--extra_execution_platforms`, `--platforms`, `--toolchain_resolution_debug` | Team `.bazelrc` with `--config=rbe`, `--config=linux_arm64` |
-| [`constraints/BUILD.bazel`](constraints/BUILD.bazel) | `constraint_setting` + `constraint_value` | `@platforms//os:linux`, `@platforms//cpu:arm64`, custom libc/GPU constraints |
-| [`platforms/BUILD.bazel`](platforms/BUILD.bazel) | Named `platform()` bags + `exec_properties` | `@platforms//host`, RBE container platform definitions |
-| [`sysroots/BUILD.bazel`](sysroots/BUILD.bazel) | Versioned pinned sysroots + `hermetic` toggle flag | `http_archive(sha256 = "...")` Debian/musl/macOS SDK tarballs |
-| [`toolchains/defs.bzl`](toolchains/defs.bzl) | Concrete rule returning `platform_common.ToolchainInfo` | `cc_toolchain` / `rust_toolchain` / `go_toolchain` |
-| [`toolchains/BUILD.bazel`](toolchains/BUILD.bazel) | `toolchain_type` + `toolchain(exec_compatible_with, target_compatible_with)` | Registered cross-compiler matrix |
-| [`rules/defs.bzl`](rules/defs.bzl) | `ctx.toolchains[...]`, `cfg = "exec"`, sysroot as action inputs | Custom Starlark rules, `cc_binary`, `proto_library` |
-| [`rules/transitions.bzl`](rules/transitions.bzl) | 1:1 platform pinning + 1:N split transition (`ctx.split_attr`) | `platform_transition_filegroup` (`aspect_bazel_lib`), `oci_image`, fat binaries |
-| [`tools/BUILD.bazel`](tools/BUILD.bazel) | Build-time tool consumed via `cfg = "exec"` | `protoc`, `flatc`, proc-macros, code generators |
-| [`app/BUILD.bazel`](app/BUILD.bazel) | `select()` on constraints + `target_compatible_with` | Application binaries & OS-specific targets |
-| [`release/BUILD.bazel`](release/BUILD.bazel) | Platform-pinned release targets & multi-arch bundles | Release artifacts, multi-arch OCI manifests, cross-OS shipping targets |
+| [`.bazelrc`](.bazelrc) | Platform flags and named configs | `--config=rbe`, `--config=linux_arm64` |
+| [`constraints/BUILD.bazel`](constraints/BUILD.bazel) | `constraint_setting`, `constraint_value` | `@platforms//os:linux`, `@platforms//cpu:arm64` |
+| [`platforms/BUILD.bazel`](platforms/BUILD.bazel) | `platform()`, `exec_properties` | `@platforms//host`, RBE worker platforms |
+| [`sysroots/BUILD.bazel`](sysroots/BUILD.bazel) | Pinned sysroots and `hermetic` flag | `http_archive(sha256 = "...")` OS sysroots |
+| [`toolchains/defs.bzl`](toolchains/defs.bzl) | `platform_common.ToolchainInfo` | `cc_toolchain`, `rust_toolchain`, `go_toolchain` |
+| [`toolchains/BUILD.bazel`](toolchains/BUILD.bazel) | `toolchain_type`, `toolchain()` | Cross-compiler matrix |
+| [`rules/defs.bzl`](rules/defs.bzl) | `ctx.toolchains`, `cfg = "exec"`, sysroot inputs | Custom rules, `cc_binary`, `proto_library` |
+| [`rules/transitions.bzl`](rules/transitions.bzl) | 1:1 pinning and 1:N split transitions | `platform_transition_filegroup`, `oci_image` |
+| [`tools/BUILD.bazel`](tools/BUILD.bazel) | Build-time tool (`cfg = "exec"`) | `protoc`, `flatc`, code generators |
+| [`app/BUILD.bazel`](app/BUILD.bazel) | `select()`, `target_compatible_with` | Application targets |
+| [`release/BUILD.bazel`](release/BUILD.bazel) | Pinned targets and multi-arch bundles | Release targets, multi-arch container manifests |
 
 ---
 
-## 7. Debugging Cheat Sheet
+## 7. Command Reference
 
-| Question | Command |
+| Task | Command |
 |---|---|
-| *Why did Bazel pick (or fail to find) a toolchain?* | `bazel build //target --toolchain_resolution_debug='//toolchains:compiler_type'` (or `'@bazel_tools//tools/cpp:toolchain_type'` for C++) |
-| *Which targets transitioned to `exec` vs `target`?* | `bazel cquery --transitions=full //target` |
-| *Which platform is a target configured for?* | `bazel cquery --output=starlark --starlark:expr='target.label' //target` or inspect `cquery --transitions=lite` |
-| *Why was a target skipped?* | `bazel build //pkg:all --show_result=20` or request the target explicitly `bazel build //pkg:skipped_target` |
+| Trace toolchain resolution | `bazel build //target --toolchain_resolution_debug='//toolchains:compiler_type'` |
+| Inspect `exec` and Starlark transitions | `bazel cquery --transitions=full //target` |
+| Show skipped incompatible targets | `bazel build //pkg:all --show_result=20` |
+| Show exact missing constraint | `bazel build //pkg:skipped_target` |

@@ -1,14 +1,12 @@
-# Pinned sysroots: explicit, versioned target OS headers + libraries bundled
-# as Bazel inputs instead of reading /usr/include or Xcode from the exec host.
-#
-# In production, each sysroot is an http_archive(sha256 = "...") tarball
-# (e.g. a Debian sysroot, musl rootfs, or pinned macOS SDK).
+# Pinned sysroots: versioned target headers and libraries passed as explicit
+# Bazel action inputs. In production, each sysroot is an http_archive pinned
+# by sha256.
 
 load(":flag.bzl", "hermetic_flag")
 
 package(default_visibility = ["//visibility:public"])
 
-# Toggle with: --//sysroots:hermetic=false (simulates unpinned host leakage!)
+# Set --//sysroots:hermetic=false to simulate an unpinned host build.
 hermetic_flag(
     name = "hermetic",
     build_setting_default = True,

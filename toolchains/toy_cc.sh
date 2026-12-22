@@ -30,7 +30,7 @@ done
 
 if [ "$UNPINNED" = "1" ]; then
   HOST_UNAME="$(uname -srm)"
-  SYSROOT_REPORT="UNPINNED (HOST LEAK! read from exec machine: ${HOST_UNAME}; non-hermetic & poisons RBE cache)"
+  SYSROOT_REPORT="UNPINNED (HOST LEAK: ${HOST_UNAME})"
   SYSROOT_ABI="LEAKED_HOST_ABI(${HOST_UNAME})"
 else
   SYSROOT_ABI="$(grep '^LIBC=' "${SYSROOT}/lib/libc.manifest" | cut -d= -f2-)"
@@ -76,9 +76,8 @@ elif [ "$MODE" = "app" ]; then
       cat "${SYSROOT}/include/sys_abi.h"
     else
       echo ""
-      echo "--- WARNING: Unpinned Sysroot! ---"
-      echo "  Compiler ignored //sysroots/* and read host OS (${SYSROOT_ABI}) instead."
-      echo "  Cross-compiling from macOS -> Linux breaks ABI & poisons shared caches!"
+      echo "--- Unpinned Sysroot Warning ---"
+      echo "  Compiler omitted //sysroots/* and read host OS (${SYSROOT_ABI})."
     fi
   } > "$OUT"
 else

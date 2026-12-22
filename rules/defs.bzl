@@ -1,16 +1,8 @@
-"""Minimal rules that demonstrate:
-  - Toolchain lookup by abstract toolchain_type (never hardcoding a compiler)
-  - cfg = "exec" transition for build-time tools (exec + host decoupling)
-  - Pinned sysroot files passed as explicit Bazel action inputs
-"""
+"""Build rules using abstract toolchains, cfg = "exec", and pinned sysroots."""
 
 TOOLCHAIN_TYPE = "//toolchains:compiler_type"
 
 def _toy_codegen_binary_impl(ctx):
-    # Look up whichever compiler toolchain Bazel resolved for THIS target's
-    # (exec_platform, target_platform) pair.
-    # Because toy_app depends on codegen via cfg="exec", THIS target's
-    # target_platform IS the parent action's exec_platform!
     tc = ctx.toolchains[TOOLCHAIN_TYPE]
     out = ctx.actions.declare_file(ctx.label.name)
 
@@ -52,8 +44,7 @@ toy_codegen_binary = rule(
 def _toy_app_impl(ctx):
     tc = ctx.toolchains[TOOLCHAIN_TYPE]
 
-    # Step 1: Run the build-time codegen tool ON the exec platform.
-    # Notice ctx.executable.codegen was built with cfg = "exec"!
+    # Action 1: Run the codegen tool on the exec platform.
     banner = ctx.actions.declare_file(ctx.label.name + "_banner.h")
     ctx.actions.run(
         executable = ctx.executable.codegen,
@@ -63,8 +54,7 @@ def _toy_app_impl(ctx):
         progress_message = "Running exec codegen for %s" % ctx.label,
     )
 
-    # Step 2: Compile the final app FOR the target platform using the resolved
-    # toolchain + its pinned sysroot files as explicit sandboxed inputs.
+    # Action 2: Compile for the target platform with explicit sysroot inputs.
     out = ctx.actions.declare_file(ctx.label.name + ".out")
     args = ctx.actions.args()
     args.add("--mode", "app")
@@ -79,9 +69,6 @@ def _toy_app_impl(ctx):
     inputs = [ctx.file.src, banner]
     if tc.hermetic_sysroot:
         args.add("--sysroot", tc.sysroot_dir)
-        # Crucial: passing sysroot_files as explicit action inputs ensures:
-        #   1. The sandbox / RBE worker receives the exact pinned headers & libs.
-        #   2. The action cache key hashes the sysroot contents automatically.
         inputs.extend(tc.sysroot_files)
     else:
         args.add("--unpinned-host")
@@ -102,9 +89,7 @@ toy_app = rule(
     attrs = {
         "src": attr.label(allow_single_file = True, mandatory = True),
         "platform_define": attr.string(default = "PLATFORM_GENERIC"),
-        # THE KEY LINE FOR EXEC + HOST DECOUPLING:
-        # cfg = "exec" tells Bazel: build this tool so its TARGET platform
-        # matches our action's EXEC platform (NOT our host, NOT our app target!).
+        # cfg = "exec" sets codegen's target platform to this action's exec platform.
         "codegen": attr.label(
             executable = True,
             cfg = "exec",
